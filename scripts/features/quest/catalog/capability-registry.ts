@@ -40,7 +40,9 @@ export class QuestCapabilityRegistry {
 export const AVAILABLE_QUEST_CAPABILITY_DEFINITIONS = [
   // Legacy capability ID remains stable; source now identifies released content.
   { id: "cap.content.minecraft.drop3_experiment.v1", source: "Minecraft Bedrock 1.26.50 released content" },
+  { id: "cap.content.minecraft.deep_freeze.v1", source: "Minecraft Bedrock 1.26.70 Deep Freeze released content" },
   { id: "cap.event.item.obtain.v1", source: "playerInventoryItemChange" },
+  { id: "cap.event.item.craft.v1", source: "world.afterEvents.playerCraftRecipe" },
   { id: "cap.event.entity.kill.v1", source: "entityDie" },
   { id: "cap.event.block.break.v1", source: "playerBreakBlock" },
   { id: "cap.event.player.online_time.v1", source: "taskScheduler" },
@@ -76,6 +78,7 @@ export const EXPERIMENTAL_QUEST_CAPABILITY_DEFINITIONS = [
   { id: "cap.event.entity.tame.v1", source: "playerInteractWithEntity.ownershipTransition" },
   { id: "cap.event.elytra.distance.v1", source: "taskScheduler.quest.glideDistance" },
   { id: "cap.event.player.biome_enter.v1", source: "taskScheduler.quest.biomeTransitions" },
+  { id: "cap.event.structure.enter.v1", source: "taskScheduler.quest.biomeTransitions.getGeneratedStructures" },
   { id: "cap.event.player.glide.v1", source: "taskScheduler.quest.movementTransitions" },
   { id: "cap.event.player.ride.v1", source: "taskScheduler.quest.movementTransitions" },
   { id: "cap.event.vault.unlock.v1", source: "playerInteractWithBlock.vaultKeyConsumption" },
@@ -116,7 +119,6 @@ export const UNAVAILABLE_QUEST_CAPABILITY_IDS = [
   "cap.event.raid.win.v1",
   "cap.event.shelf.interact_success.v1",
   "cap.event.straw_bed.used_successfully.v1",
-  "cap.event.structure.enter.v1",
   "cap.event.sulfur_cube.encounter.v1",
   "cap.event.sulfur_cube.feed_success.v1",
   "cap.event.villager.trade.v1",

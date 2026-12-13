@@ -10,8 +10,10 @@ import playerMarket, { MarketItem } from "../../../features/economic/services/pl
 import ChestFormData from "../../../ui/components/chest-ui/chest-forms";
 import { openConfirmDialogForm, openDialogForm } from "../../components/dialog";
 import { colorCodes } from "../../../shared/utils/color";
+import economic from "../../../features/economic/services/economic";
 import { formatDateTimeBeijing } from "../../../shared/utils/datetime-beijing";
 import { isAdmin } from "../../../shared/utils/common";
+import { getDduiCapabilities, safeCloseDduiForm } from "../../../features/platform/sapi-capabilities";
 
 import {
   buildChestItemListLores,
@@ -403,6 +405,100 @@ class PlayerMarketForm {
    * 询问购买数量
    */
   private askBuyQuantity(player: Player, item: MarketItem, page: number): void {
+    void this.askBuyQuantityLiveOrFallback(player, item, page);
+  }
+
+  /**
+   * 优先使用 1.26.70 DDUI CustomForm 实时计算总价、余额与快捷数量按钮（+1/+16/全部），
+   * 不支持时自动回退到传统 ModalFormData。
+   */
+  private async askBuyQuantityLiveOrFallback(player: Player, item: MarketItem, page: number): Promise<void> {
+    const ddui = await getDduiCapabilities();
+    if (!ddui) {
+      this.askBuyQuantityLegacy(player, item, page);
+      return;
+    }
+
+    const maxQty = Math.max(1, item.data.amount);
+    const unitPrice = item.data.price;
+    const balance = economic.getWallet(player.name).gold;
+    const qtyObs = ddui.createNumber(1, true);
+    const summaryObs = ddui.createString("", false);
+
+    const updateSummary = () => {
+      const qty = Math.max(1, Math.min(maxQty, Math.floor(qtyObs.getData())));
+      const total = qty * unitPrice;
+      const affordable = balance >= total;
+      summaryObs.setData(
+        [
+          `${colorCodes.aqua}商品: ${colorCodes.white}${item.data.name}`,
+          `${colorCodes.gold}单价: ${colorCodes.yellow}${unitPrice} 金币  ${colorCodes.gray}|  ${colorCodes.gold}库存: ${colorCodes.white}${maxQty}`,
+          `${colorCodes.gold}当前数量: ${colorCodes.yellow}${qty}  ${colorCodes.gray}|  ${colorCodes.gold}应付总价: ${affordable ? colorCodes.green : colorCodes.red}${total} 金币`,
+          `${colorCodes.gray}你的余额: ${colorCodes.white}${balance} 金币${affordable ? "" : ` ${colorCodes.red}（余额不足）`}`,
+        ].join("\n")
+      );
+    };
+    updateSummary();
+    qtyObs.subscribe(() => updateSummary());
+
+    const form = ddui.createCustomForm(player, `购买 · ${item.data.name}`, { topCloseButtonVisible: true });
+    form.label(summaryObs).divider();
+
+    if (maxQty > 1) {
+      form.slider("购买数量", qtyObs, 1, maxQty, { step: 1 });
+      const quickButtons = [
+        {
+          label: "+1",
+          onClick: () => qtyObs.setData(Math.min(maxQty, Math.floor(qtyObs.getData()) + 1)),
+        },
+        {
+          label: "+16",
+          onClick: () => qtyObs.setData(Math.min(maxQty, Math.floor(qtyObs.getData()) + 16)),
+        },
+        {
+          label: `全部 (${maxQty})`,
+          onClick: () => qtyObs.setData(maxQty),
+        },
+      ];
+      if (ddui.hasMultiButtonRow) {
+        form.multiButtonRow(quickButtons);
+      } else {
+        for (const b of quickButtons) form.button(b.label, b.onClick);
+      }
+      form.divider();
+    }
+
+    const actionButtons = [
+      {
+        label: "确认购买",
+        onClick: () => {
+          const qty = Math.max(1, Math.min(maxQty, Math.floor(qtyObs.getData())));
+          safeCloseDduiForm(form);
+          this.confirmMarketPurchase(player, item, qty, page);
+        },
+      },
+      {
+        label: "返回详情",
+        onClick: () => {
+          safeCloseDduiForm(form);
+          this.showItemDetails(player, item, page);
+        },
+      },
+    ];
+    if (ddui.hasMultiButtonRow) {
+      form.multiButtonRow(actionButtons);
+    } else {
+      for (const b of actionButtons) form.button(b.label, b.onClick);
+    }
+
+    try {
+      await form.show();
+    } catch {
+      this.askBuyQuantityLegacy(player, item, page);
+    }
+  }
+
+  private askBuyQuantityLegacy(player: Player, item: MarketItem, page: number): void {
     const displayName = getItemDisplayName(item.item);
     const title: RawMessage = {
       rawtext: [{ text: "购买 - " }, displayName as any],
@@ -419,7 +515,7 @@ class PlayerMarketForm {
       const qtyStr = res.formValues[0] as string;
       if (!qtyStr || qtyStr.trim() === "") {
         openDialogForm(player, { title: "错误", desc: "请输入有效的购买数量" }, () =>
-          this.askBuyQuantity(player, item, page)
+          this.askBuyQuantityLegacy(player, item, page)
         );
         return;
       }
@@ -427,13 +523,15 @@ class PlayerMarketForm {
       const qty = parseInt(qtyStr);
       if (isNaN(qty) || qty <= 0) {
         openDialogForm(player, { title: "错误", desc: "请输入有效的购买数量" }, () =>
-          this.askBuyQuantity(player, item, page)
+          this.askBuyQuantityLegacy(player, item, page)
         );
         return;
       }
 
       if (qty > item.data.amount) {
-        openDialogForm(player, { title: "错误", desc: "超出上架数量" }, () => this.askBuyQuantity(player, item, page));
+        openDialogForm(player, { title: "错误", desc: "超出上架数量" }, () =>
+          this.askBuyQuantityLegacy(player, item, page)
+        );
         return;
       }
 

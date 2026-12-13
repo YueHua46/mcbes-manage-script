@@ -2,7 +2,8 @@
  * 服务器主菜单表单
  */
 
-import { GameMode, Player } from "@minecraft/server";
+import { GameMode, ItemStack, Player } from "@minecraft/server";
+import { returnItemToPlayerOrDrop } from "../../../features/platform/sapi-capabilities";
 import { ActionFormData, FormCancelationReason } from "@minecraft/server-ui";
 import { isAdmin } from "../../../shared/utils/common";
 import { IModules } from "../../../features/system/services/setting";
@@ -167,7 +168,7 @@ async function openServerMenuFormInternal(player: Player): Promise<void> {
       text: "领取菜单道具",
       icon: "textures/icons/menu_item",
       action: (player: Player) => {
-        player.runCommand("give @s yuehua:sm");
+        returnItemToPlayerOrDrop(player, new ItemStack("yuehua:sm", 1));
       },
     },
     {

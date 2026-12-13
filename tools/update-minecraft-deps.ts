@@ -14,9 +14,11 @@ type PackageJson = {
 };
 
 function getNpmVersions(packageName: string): string[] {
-  const output = execFileSync("npm", ["view", packageName, "versions", "--json"], {
+  const npmBin = process.platform === "win32" ? "npm.cmd" : "npm";
+  const output = execFileSync(npmBin, ["view", packageName, "versions", "--json"], {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "inherit"],
+    shell: process.platform === "win32",
   });
 
   const parsed = JSON.parse(output);

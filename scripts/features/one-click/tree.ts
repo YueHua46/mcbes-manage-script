@@ -19,9 +19,12 @@ import {
   EquipmentSlot,
 } from "@minecraft/server";
 import { splitGroups, getRadiusRange, calcGameTicks } from "@mcbe-mods/utils";
-import setting from "../system/services/setting";
 import landManager from "../land/services/land-manager";
 import { isAdmin } from "../../shared/utils/common";
+import { isOneClickEnabledForPlayer } from "./one-click-preferences";
+
+/** 单次一键砍树最大原木数上限，防止误连超大型原木建筑 */
+const MAX_TREE_LOGS = 192;
 
 function isSurvivalPlayer(dimension: Dimension, player: Player): boolean {
   return dimension.getPlayers({ gameMode: GameMode.Survival }).some((p) => p.name === player.name);
@@ -109,6 +112,7 @@ function getLogLocations(dimension: Dimension, location: Vector3, currentBreakBl
   const reg = /(_log|crimson_stem|warped_stem)$/;
 
   for (const vector3 of locations) {
+    if (logLocations.length >= MAX_TREE_LOGS) break;
     const pos = Object.values(vector3).join(",");
 
     if (visited.has(pos)) continue;
@@ -118,7 +122,9 @@ function getLogLocations(dimension: Dimension, location: Vector3, currentBreakBl
 
     if (block && block.typeId === currentBreakBlockTypeId && reg.test(block.typeId)) {
       logLocations.push(vector3);
-      locations.push(...getRadiusRange(block.location));
+      if (logLocations.length < MAX_TREE_LOGS) {
+        locations.push(...getRadiusRange(block.location));
+      }
     }
   }
 
@@ -130,13 +136,18 @@ async function treeCut(location: Vector3, dimension: Dimension, logLocations: Ve
   const block = dimension.getBlock(logLocations[0]) as Block;
   const typeId = block.typeId;
 
-  for (const location of logLocations) {
-    const block = dimension.getBlock(location) as Block;
-    block.setType("air");
+  for (const logLoc of logLocations) {
+    const targetBlock = dimension.getBlock(logLoc) as Block;
+    targetBlock.setType("air");
   }
 
+  const dropCenter = {
+    x: Math.floor(location.x) + 0.5,
+    y: Math.floor(location.y) + 0.5,
+    z: Math.floor(location.z) + 0.5,
+  };
   splitGroups(logLocations.length).forEach((group) => {
-    dimension.spawnItem(new ItemStack(typeId, group), location);
+    dimension.spawnItem(new ItemStack(typeId, group), dropCenter);
   });
 }
 
@@ -179,8 +190,17 @@ async function clearLeaves(player: Player, dimension: Dimension, logLocations: V
 
         counter++;
 
-        const command = `setblock ${Object.values(location).join(" ")} air destroy`;
-        dimension.runCommand(command);
+        try {
+          const loot = world.getLootTableManager().generateLootFromBlock(block);
+          block.setType("minecraft:air");
+          if (loot) {
+            for (const drop of loot) {
+              dimension.spawnItem(drop, location);
+            }
+          }
+        } catch {
+          block.setType("minecraft:air");
+        }
       }
     }
   }
@@ -189,8 +209,8 @@ async function clearLeaves(player: Player, dimension: Dimension, logLocations: V
 // 监听方块破坏事件
 world.afterEvents.playerBreakBlock.subscribe(async (e) => {
   try {
-    if (!setting.getState("enableTreeCutOneClick")) return;
     const { dimension, player, block } = e;
+    if (!isOneClickEnabledForPlayer(player, "treeCut")) return;
     const currentBreakBlock = e.brokenBlockPermutation;
     const currentBreakBlockTypeId = currentBreakBlock.type.id;
 

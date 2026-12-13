@@ -485,9 +485,12 @@ class WayPoint {
 
       // 显示倒计时
       if (countdown > 0) {
-        // 屏幕标题显示倒计时（使用 runCommand 实现淡入淡出效果）
-        player.runCommand(`title @s times 5 20 5`);
-        player.runCommand(`title @s title §e${countdown}`);
+        // 原生屏幕标题显示倒计时（替代 title @s times/title runCommand）
+        player.onScreenDisplay.setTitle(`§e${countdown}`, {
+          fadeInDuration: 5,
+          stayDuration: 20,
+          fadeOutDuration: 5,
+        });
 
         // 动作栏显示提示
         player.onScreenDisplay.setActionBar(`§b正在传送到 §e${pointName} §b... §7(请不要移动)`);
@@ -718,8 +721,11 @@ class WayPoint {
 
     // 显示成功消息
     try {
-      player.runCommand(`title @s times 5 40 5`);
-      player.runCommand(`title @s title §a传送成功！`);
+      player.onScreenDisplay.setTitle("§a传送成功！", {
+        fadeInDuration: 5,
+        stayDuration: 40,
+        fadeOutDuration: 5,
+      });
       player.onScreenDisplay.setActionBar(color.green(`已传送到坐标点 ${color.yellow(pointName)}`));
       useNotify("chat", player, color.green(`已传送到坐标点 ${color.yellow(pointName)}`));
     } catch (error) {

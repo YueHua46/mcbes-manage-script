@@ -20,6 +20,10 @@ import { splitGroups, getRandomRangeValue, getRadiusRange } from "@mcbe-mods/uti
 import setting from "../system/services/setting";
 import landManager from "../land/services/land-manager";
 import { isAdmin } from "../../shared/utils/common";
+import { isOneClickEnabledForPlayer } from "./one-click-preferences";
+
+/** 单次一键挖矿最大连锁方块数上限 */
+const MAX_ORE_CHAIN = 128;
 
 // ==================== 镐子等级配置 ====================
 const wooden = [
@@ -287,7 +291,7 @@ async function digOre(player: Player, dimension: Dimension, location: Vector3, b
     const stack = [...getRadiusRange(location)];
 
     // 迭代处理相邻方块
-    while (stack.length > 0) {
+    while (stack.length > 0 && set.size < MAX_ORE_CHAIN) {
       const _block = dimension.getBlock(stack.shift()!);
 
       if (!_block) continue;
@@ -321,10 +325,16 @@ async function digOre(player: Player, dimension: Dimension, location: Vector3, b
     const _ore = ore_map[blockTypeId as keyof typeof ore_map];
     if (!_ore) return;
 
+    const dropCenter = {
+      x: Math.floor(location.x) + 0.5,
+      y: Math.floor(location.y) + 0.5,
+      z: Math.floor(location.z) + 0.5,
+    };
+
     if (silk_touch && _ore.support.silk_touch) {
       // 精准采集
       splitGroups(set.size).forEach((group) => {
-        dimension.spawnItem(new ItemStack(blockTypeIdRemoveLit, group), location);
+        dimension.spawnItem(new ItemStack(blockTypeIdRemoveLit, group), dropCenter);
       });
     } else {
       // 普通掉落
@@ -354,7 +364,7 @@ async function digOre(player: Player, dimension: Dimension, location: Vector3, b
 
       // 生成掉落物
       splitGroups(oreMap.item).forEach((group) => {
-        dimension.spawnItem(new ItemStack(ore.item, group), location);
+        dimension.spawnItem(new ItemStack(ore.item, group), dropCenter);
       });
     }
 
@@ -376,8 +386,8 @@ async function digOre(player: Player, dimension: Dimension, location: Vector3, b
 
 // 监听方块破坏事件
 world.afterEvents.playerBreakBlock.subscribe(async (e) => {
-  if (!setting.getState("enableDigOreOneClick")) return;
   const { dimension, player, block } = e;
+  if (!isOneClickEnabledForPlayer(player, "digOre")) return;
   const currentBreakBlock = e.brokenBlockPermutation;
   const blockTypeId = currentBreakBlock.type.id;
   digOre(player, dimension, block.location, blockTypeId);

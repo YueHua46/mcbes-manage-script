@@ -123,9 +123,9 @@ test("special release gates, copy and exact challenge semantics stay explicit", 
       true,
       `${quest.id} release gate`
     );
-    assert.ok(quest.title.length >= 6, `${quest.id} title`);
-    assert.ok(quest.description.length >= 30, `${quest.id} description`);
-    assert.ok(quest.completionMessage.length >= 12 && quest.completionMessage.length <= 40, `${quest.id} completion`);
+    assert.ok(quest.title.length >= 3 && quest.title.length <= 12, `${quest.id} title`);
+    assert.ok(quest.description.length >= 16, `${quest.id} description`);
+    assert.ok(quest.completionMessage.length >= 8 && quest.completionMessage.length <= 40, `${quest.id} completion`);
     assert.ok(
       quest.goals.every((goal) => goal.displayText && goal.displayText.length >= 4),
       `${quest.id} goals`

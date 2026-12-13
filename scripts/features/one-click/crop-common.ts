@@ -119,6 +119,11 @@ export function hasWaterAdjacentToSubstrate(dimension: Dimension, plantLoc: Vect
 function isSolidBlock(block: Block | undefined): boolean {
   if (!block || block.isAir) return false;
   if (isWaterBlockId(block.typeId)) return false;
+  try {
+    if (typeof block.isSolid === "boolean") return block.isSolid;
+  } catch {
+    // ignore on older runtimes
+  }
   return true;
 }
 

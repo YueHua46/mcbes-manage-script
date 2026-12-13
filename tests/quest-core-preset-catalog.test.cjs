@@ -190,9 +190,9 @@ test("every remaining core quest has clear Chinese copy, stable goals, rewards a
     assert.match(quest.id, /^preset\.core\.[a-z0-9_.-]+$/);
     assert.equal(quest.source, "preset", quest.id);
     assert.equal(quest.definitionVersion, 1, quest.id);
-    assert.ok(quest.title.length >= 6, `${quest.id} title`);
-    assert.ok(quest.description.length >= 30, `${quest.id} description`);
-    assert.ok(quest.completionMessage.length >= 12 && quest.completionMessage.length <= 40, `${quest.id} completion`);
+    assert.ok(quest.title.length >= 3 && quest.title.length <= 12, `${quest.id} title`);
+    assert.ok(quest.description.length >= 16, `${quest.id} description`);
+    assert.ok(quest.completionMessage.length >= 8 && quest.completionMessage.length <= 40, `${quest.id} completion`);
     assert.ok(quest.requiredCapabilities.length > 0, `${quest.id} capabilities`);
     assert.equal(new Set(quest.goals.map((goal) => goal.id)).size, quest.goals.length, `${quest.id} goal ids`);
     assert.equal(

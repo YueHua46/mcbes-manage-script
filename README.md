@@ -35,17 +35,16 @@ Minecraft 基岩版服务器菜单附加包。它把传送、领地、经济、�
 同时生成三个 CreeperMenu 发行产物：`npm run mcaddon:release`。当前版本的
 Release 附件名称为：
 
-- `【1.26.52】普通兼容版-苦力怕菜单v3.3.11.mcaddon`
-- `【1.26.52】Realms兼容版-苦力怕菜单v3.3.11.mcaddon`
-- `【1.26.52】BDS增强版-苦力怕菜单v3.3.11.mcaddon`
+- `【1.26.70】普通兼容版-苦力怕菜单v3.4.0.mcaddon`
+- `【1.26.70】Realms兼容版-苦力怕菜单v3.4.0.mcaddon`
+- `【1.26.70】BDS增强版-苦力怕菜单v3.4.0.mcaddon`
 
-三个 CreeperMenu 变体统一使用 **3.3.11** 发行版本。构建依赖精确锁定
-Minecraft Bedrock **1.26.52**，面向用户标记为 **1.26.5x**，表示适配
-正常的 `1.26.50` 至 `1.26.59` 小版本族。manifest 最低引擎版本为
-**1.26.50**。
+三个 CreeperMenu 变体统一使用 **3.4.0** 发行版本。构建依赖精确锁定
+Minecraft Bedrock **1.26.70**，面向用户标记为 **1.26.7x**，表示适配
+正常的 `1.26.70` 至 `1.26.79` 小版本族。manifest 最低引擎版本为
+**1.26.70**。
 
-v3.3.11 修复右上角玩家状态栏不显示的问题，并保留服务器内存增长、数据库损坏恢复和断线后的稳定性修复；安装后的验证步骤见
-[任务系统多人性能优化与服主验证](docs/quest-multiplayer-optimization.md)。
+v3.4.0 完整适配 1.26.70 极寒更新（Deep Freeze），新增公会共享仓库、原版箱子交互式假人背包与玩家/末影箱管理、右键楼梯/半砖坐下、状态栏网络延迟显示、彩色下拉实时聊天配色预览与极寒预设任务包，并修复了商店物品数据库多实体排序与重载隔离问题；详细变化见 [3.4.0 更新日志](docs/changelog/3.4.0.md)。
 
 Backrooms 行为包和资源包继续使用独立版本 **1.0.0**，不会进入
 CreeperMenu 的三版本 Release。需要同时生成它时可使用
@@ -268,11 +267,11 @@ npm run update:minecraft-deps # 更新依赖到指定版本（提前先在packag
 
 ```bash
 npm run build:vanilla-icon-map
-npm run build:vanilla-icon-map -- 1.26.52
+npm run build:vanilla-icon-map -- 1.26.70
 ```
 
 生成器使用 `tools/vanilla-icon-source.json` 固定 Mojang 官方正式版 tag 和 commit，
-分别记录目标游戏版本和资源内容版本。当前为 1.26.52 游戏、1.26.50 内容数据；
+分别记录目标游戏版本和资源内容版本。当前为 1.26.70 游戏、1.26.70 内容数据；
 升级时先确认并更新该数据源配置，不能用 `main` 的预览内容替代正式版。
 每条路径必须在官方资源树或本项目资源包中存在 PNG/TGA 文件；缺失时写入诊断报告并中止，
 不会覆盖已有映射。报告输出到 `out/vanilla-icon-map/`。

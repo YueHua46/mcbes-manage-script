@@ -19,8 +19,10 @@ import {
   CustomCommandRegistry,
   EntityEquippableComponent,
   EquipmentSlot,
+  ItemStack,
   Vector3,
 } from "@minecraft/server";
+import { returnItemToPlayerOrDrop } from "../../platform/sapi-capabilities";
 import { color } from "../../../shared/utils/color";
 import { isAdmin, SystemLog } from "../../../shared/utils/common";
 import { getOnlineRealPlayers } from "../../../shared/utils/online-players";
@@ -107,6 +109,7 @@ const settingDescriptions: Record<keyof typeof defaultSetting, string> = {
   enableDigOreOneClick: "一键挖矿开关。true 启用连锁挖矿，false 关闭。",
   enableCropHarvestOneClick: "下蹲连锁收割作物开关。true 启用，false 关闭。",
   enableCropPlantOneClick: "下蹲一键连锁播种开关。true 启用，false 关闭。",
+  enableBlockSit: "右键楼梯/半砖原生坐下开关（1.26.70 方块乘客）。true 启用，false 关闭。",
   digOreChainObsidian: "一键挖矿是否连锁黑曜石/哭泣黑曜石。true 连锁，false 不连锁。",
   land1BlockPerPrice: "创建领地时每个方块的金币价格。填写非负整数。",
   daily_gold_limit: "玩家每日可获得金币上限。填写非负整数。",
@@ -1903,7 +1906,7 @@ function handleGiveMenuCommand(origin: CustomCommandOrigin): CustomCommandResult
 
   system.run(() => {
     try {
-      player.runCommand("give @s yuehua:sm");
+      returnItemToPlayerOrDrop(player, new ItemStack("yuehua:sm", 1));
       player.sendMessage(color.green("已为您发放苦力怕菜单！"));
     } catch (error) {
       player.sendMessage(color.red(`获取菜单失败: ${(error as Error).message}`));

@@ -181,7 +181,10 @@ export function isFragilePistonAffectedBlock(typeId: string): boolean {
     typeId === "minecraft:kelp" ||
     typeId === "minecraft:nether_sprouts" ||
     typeId === "minecraft:lever" ||
-    typeId === "minecraft:web"
+    typeId === "minecraft:web" ||
+    typeId === "minecraft:icicle" ||
+    typeId === "minecraft:ice_crystal" ||
+    typeId === "minecraft:brittle_ice"
   );
 }
 

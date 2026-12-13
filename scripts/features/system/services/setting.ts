@@ -46,6 +46,8 @@ export type IModules =
   | "enableDigOreOneClick"
   /** 下蹲连锁收割作物（默认开） */
   | "enableCropHarvestOneClick"
+  /** 右键楼梯/半砖原生坐下（默认开，基于 1.26.70 startPassengerOfBlock） */
+  | "enableBlockSit"
   /** 下蹲一键连锁播种（默认开） */
   | "enableCropPlantOneClick"
   /** 一键挖矿是否连锁破坏黑曜石/哭泣黑曜石（默认开；关闭则仅连锁矿石等，不连锁黑曜石类） */
@@ -205,6 +207,7 @@ export const defaultSetting = {
   enableDigOreOneClick: true,
   enableCropHarvestOneClick: true,
   enableCropPlantOneClick: true,
+  enableBlockSit: true,
   digOreChainObsidian: true,
   land1BlockPerPrice: "2",
   daily_gold_limit: "100000",

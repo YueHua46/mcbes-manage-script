@@ -620,8 +620,11 @@ class LandManager {
                 // 静默处理
               }
             }
-            player.runCommand(`title @s times 5 40 5`);
-            player.runCommand(`title @s title §a传送成功！`);
+            player.onScreenDisplay.setTitle("§a传送成功！", {
+              fadeInDuration: 5,
+              stayDuration: 40,
+              fadeOutDuration: 5,
+            });
 
             let fadeIntensity = 1.0;
             const fadeInterval = system.runInterval(() => {
@@ -728,8 +731,11 @@ class LandManager {
       }
 
       if (countdown > 0) {
-        player.runCommand(`title @s times 5 20 5`);
-        player.runCommand(`title @s title §e${countdown}`);
+        player.onScreenDisplay.setTitle(`§e${countdown}`, {
+          fadeInDuration: 5,
+          stayDuration: 20,
+          fadeOutDuration: 5,
+        });
         player.playSound("random.click");
         player.onScreenDisplay.setActionBar(`§b正在传送到 §e${landName} §b... §7(请不要移动)`);
         countdown--;

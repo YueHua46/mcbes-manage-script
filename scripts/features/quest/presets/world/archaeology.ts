@@ -3,8 +3,8 @@ import { inventoryGoal, milestoneGoal, worldChapter, worldPresetQuest } from "..
 
 export const worldArchaeologyChapter: QuestChapterDefinition = worldChapter({
   id: "world.archaeology",
-  title: "刷子一挥，历史掉落",
-  description: "可疑方块、陶片和远古植物不会自己讲故事，你得带着刷子把线索一点点请出来。",
+  title: "遗迹考古",
+  description: "执起细刷轻拂尘封砂砾，发掘失落陶片、装饰陶罐与沉睡已久的远古生灵。",
   order: 3,
   unlockRule: { type: "always" },
   questIds: [
@@ -20,9 +20,9 @@ export const worldArchaeologyChapter: QuestChapterDefinition = worldChapter({
 export const worldArchaeologyQuests: QuestDefinitionV2[] = [
   worldPresetQuest({
     id: "preset.world.archaeology.brush",
-    title: "考古第一课：别拿镐砸",
-    description: "让背包里出现一把刷子。面对可疑沙砾时，暴力拆迁只会毁掉线索，轻轻刷才是正确打开方式。",
-    completionMessage: "刷子到手，历史遗物终于不用靠镐猜。",
+    title: "考古之刷",
+    description: "制作并携带一把刷子，小心拂去可疑沙子与砂砾表面的尘土。",
+    completionMessage: "考古刷已备妥，遗迹深处的秘密等待重见天日。",
     chapterId: "world.archaeology",
     order: 1,
     rarity: "common",
@@ -34,9 +34,9 @@ export const worldArchaeologyQuests: QuestDefinitionV2[] = [
   }),
   worldPresetQuest({
     id: "preset.world.archaeology.brush_suspicious",
-    title: "尘土散开，东西留下",
-    description: "使用刷子从可疑沙或可疑砂砾中成功刷出一次物品。必须记录完整出土结果，挥两下刷子不能算考古发现。",
-    completionMessage: "第一件出土物现身，尘土没有白吃。",
+    title: "尘封出土",
+    description: "用刷子细致清理可疑的沙子或砂砾，成功从中发掘出一件埋藏遗物。",
+    completionMessage: "拂去千年尘埃，珍贵的遗物缓缓现身。",
     chapterId: "world.archaeology",
     order: 2,
     rarity: "rare",
@@ -49,9 +49,9 @@ export const worldArchaeologyQuests: QuestDefinitionV2[] = [
   }),
   worldPresetQuest({
     id: "preset.world.archaeology.sherd",
-    title: "碎归碎，故事还完整",
-    description: "让背包里出现任意一种陶片。图案和来源不限，只要是正式陶片成员，就算找回了一小块历史。",
-    completionMessage: "陶片已收藏，一段古老图案重新见光。",
+    title: "古韵陶片",
+    description: "发掘并收集任意一种纹饰陶片，拼凑古人留下的工艺印记。",
+    completionMessage: "一枚铭刻古纹的陶片已被妥善珍藏。",
     chapterId: "world.archaeology",
     order: 3,
     rarity: "rare",
@@ -63,9 +63,9 @@ export const worldArchaeologyQuests: QuestDefinitionV2[] = [
   }),
   worldPresetQuest({
     id: "preset.world.archaeology.pot",
-    title: "碎片开会，陶罐复工",
-    description: "在找到陶片后，让背包里出现一个装饰陶罐。图案怎么搭配由你决定，古代审美不会发工单投诉。",
-    completionMessage: "装饰陶罐完成，碎片重新拥有了完整轮廓。",
+    title: "饰纹陶罐",
+    description: "将陶片或红砖拼合烧制，制作并拥有一个精美的装饰陶罐。",
+    completionMessage: "碎落的陶片重归完整，化作独具韵味的装饰陶罐。",
     chapterId: "world.archaeology",
     order: 4,
     rarity: "rare",
@@ -78,9 +78,9 @@ export const worldArchaeologyQuests: QuestDefinitionV2[] = [
   }),
   worldPresetQuest({
     id: "preset.world.archaeology.sniffer_egg",
-    title: "这颗蛋，闻起来很远古",
-    description: "让背包里出现一颗嗅探兽蛋。它不是普通收藏品，而是一只远古大鼻子重新回到世界的起点。",
-    completionMessage: "嗅探兽蛋已找到，失落生命等待孵化。",
+    title: "远古之卵",
+    description: "从暖水海底废墟发掘并拥有一颗嗅探兽蛋，等待远古巨兽再度苏醒。",
+    completionMessage: "沉睡千年的嗅探兽蛋重回人间。",
     chapterId: "world.archaeology",
     order: 5,
     rarity: "epic",
@@ -92,9 +92,9 @@ export const worldArchaeologyQuests: QuestDefinitionV2[] = [
   }),
   worldPresetQuest({
     id: "preset.world.archaeology.ancient_plants",
-    title: "远古花园，双苗到齐",
-    description: "在找到嗅探兽蛋后，让背包里同时拥有火把花种子和瓶子草荚果。两种都在，远古花园才算凑齐开工材料。",
-    completionMessage: "两种远古种子齐聚，花园跨时代开张。",
+    title: "远古花种",
+    description: "集齐嗅探兽掘出的火把花种子与瓶子草荚果，让失落的远古植物重绽芳华。",
+    completionMessage: "两种远古花种尽数收齐，古老的花园即将复苏。",
     chapterId: "world.archaeology",
     order: 6,
     rarity: "epic",

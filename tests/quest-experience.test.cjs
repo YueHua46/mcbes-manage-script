@@ -74,10 +74,7 @@ test("quest rarity themes drive mutually exclusive HUD markers and hide the nati
   assert.equal(hud.cm_quest_toast.texture, "textures/ui/creeper_menu/quest_toast_panel");
   assert.equal(hud.cm_quest_toast.controls[0].top_accent.anchor_from, "left_middle");
   assert.deepEqual(hud.cm_quest_toast.controls[0].top_accent.size, [3, 42]);
-  assert.equal(
-    hud.cm_quest_toast.controls[1].badge_chip.texture,
-    "textures/ui/creeper_menu/quest_badge_chip"
-  );
+  assert.equal(hud.cm_quest_toast.controls[1].badge_chip.texture, "textures/ui/creeper_menu/quest_badge_chip");
   assert.equal(
     hud.cm_quest_toast.controls[1].badge_chip.controls[0].badge_icon.texture,
     "textures/ui/creeper_menu/quest_emblem"
@@ -205,16 +202,9 @@ test("quest feedback differentiates rarity, plays sounds, and broadcasts persist
   assert.match(notification, /onDisplay: \(\) => this\.playSound/);
 });
 
-test("first preset slice uses playful Chinese titles instead of functional placeholders", () => {
+test("first preset slice uses crisp game-style Chinese achievement titles instead of functional placeholders", () => {
   const preset = read("scripts", "features", "quest", "presets", "core", "first-slice.ts");
-  for (const title of [
-    "要致富，先撸树",
-    "四格小桌，手搓万物",
-    "木镐：你的班就上到这儿",
-    "这颗蓝的，含金量很高",
-    "主世界待腻了",
-    "你火气很大啊",
-  ]) {
+  for (const title of ["初识原木", "匠人之始", "石器时代", "深层微光", "初入下界", "烈焰猎手"]) {
     assert.match(preset, new RegExp(title));
   }
 });

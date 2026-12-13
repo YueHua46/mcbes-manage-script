@@ -67,9 +67,9 @@ function collectRuleCapabilities(rule, target) {
   }
 }
 
-test("all selectors referenced by the complete 158-task catalog are registered", () => {
-  assert.equal(content.allQuests.length, 158);
-  assert.equal(new Set(content.allQuests.map((quest) => quest.id)).size, 158);
+test("all selectors referenced by the complete preset catalog are registered", () => {
+  assert.equal(content.allQuests.length, 164);
+  assert.equal(new Set(content.allQuests.map((quest) => quest.id)).size, 164);
   const registry = content.createDefaultQuestSelectorRegistry();
   const referenced = new Set(
     content.allQuests.flatMap((quest) => quest.goals.map((goal) => goal.selectorId).filter(Boolean))
@@ -186,10 +186,7 @@ test("every required catalog capability is registered and only wired adapters ar
     .filter((definition) => definition.state === "available")
     .map((definition) => definition.id)
     .sort();
-  assert.deepEqual(
-    availableIds,
-    content.availableCapabilityDefinitions.map((definition) => definition.id).sort()
-  );
+  assert.deepEqual(availableIds, content.availableCapabilityDefinitions.map((definition) => definition.id).sort());
   for (const capabilityId of [
     "cap.event.creeper.market.trade.v1",
     "cap.snapshot.effects.v1",

@@ -2,7 +2,7 @@
  * 玩家相关事件处理器
  */
 
-import { Player, RawMessage, system, world } from "@minecraft/server";
+import { ItemStack, Player, RawMessage, system, world } from "@minecraft/server";
 import { eventRegistry } from "../registry";
 import { welcomeCharacterGlyphs, welcomeGlyphs } from "../../assets/glyph-map";
 import playerSettings from "../../features/player/services/player-settings";
@@ -11,6 +11,9 @@ import { showJoinPopupAnnouncements } from "../../features/system/services/join-
 import economic from "../../features/economic/services/economic";
 import { BRANDING } from "../../core/constants";
 import { isFakePlayer } from "../../features/fake-player/services/fake-player";
+import { playerPersistentIdMap } from "../../features/blacklist/services/persistent-id-map";
+import { registerBlockSitHandler } from "../../features/other/services/block-sit";
+import { returnItemToPlayerOrDrop } from "../../features/platform/sapi-capabilities";
 
 const WELCOME_SOUNDS = [
   { id: "yuehua.welcome_0", title: "トーン高めのオープニング" },
@@ -42,6 +45,23 @@ function playRandomWelcomeSound(player: Player): void {
  * 注册玩家事件处理器
  */
 export function registerPlayerEvents(): void {
+  // 1.26.70 原生右键楼梯/半砖坐下
+  registerBlockSitHandler();
+
+  // 全版本（普通/Realms/BDS）同步记录 player.persistentId，不再仅依赖 BDS asyncPlayerJoin
+  world.afterEvents.playerSpawn.subscribe((event) => {
+    const { player } = event;
+    if (isFakePlayer(player)) return;
+    try {
+      const pid = (player as unknown as { persistentId?: string }).persistentId;
+      if (typeof pid === "string" && pid.trim().length > 0) {
+        playerPersistentIdMap.set(player.name, pid.trim());
+      }
+    } catch {
+      // ignore unsupported runtimes
+    }
+  });
+
   // 玩家欢迎事件（首次加入）
   world.afterEvents.playerSpawn.subscribe(async (event) => {
     const { player } = event;
@@ -55,13 +75,19 @@ export function registerPlayerEvents(): void {
       const welcomeCharacter = welcomeCharacterGlyphs[Math.floor(Math.random() * welcomeCharacterGlyphs.length)];
       const serverName = (setting.getState("serverName") as string) || "服务器";
 
-      player.runCommand(
-        `titleraw @s subtitle {"rawtext":[{"text":"${welcomeCharacter}\\n\\n\\n\\n${left} §d欢迎来到 ${right}\\n§s${serverName}"}]}`
-      );
-      // 副标题此时尚不可见。先播放欢迎音，再触发标题动画，保证两者来自同一进服时点。
+      // 先播放欢迎音，再用原生 onScreenDisplay.setTitle 同步显示标题与副标题，消除 titleraw runCommand
       playRandomWelcomeSound(player);
-      // 空格只保留最小标题行高，避免旧版 "\n\n" 把可见内容大幅向下推。
-      player.onScreenDisplay.setTitle({ text: " " });
+      player.onScreenDisplay.setTitle(
+        { text: " " },
+        {
+          subtitle: {
+            rawtext: [{ text: `${welcomeCharacter}\n\n\n\n${left} §d欢迎来到 ${right}\n§s${serverName}` }],
+          },
+          fadeInDuration: 10,
+          stayDuration: 70,
+          fadeOutDuration: 20,
+        }
+      );
 
       // 获取自定义的欢迎消息并处理换行符
       const welcomeMessageRaw = (setting.getState("welcomeMessage") as string) || "";
@@ -89,7 +115,7 @@ export function registerPlayerEvents(): void {
       player?.sendMessage(
         `§e欢迎你加入服务器！使用${BRANDING.MENU_ITEM_LABEL}可以快捷执行一些服务器操作，如果你丢失了菜单，可以在聊天栏里输入：${BRANDING.MENU_ITEM_LABEL}，然后点击功能：给予${BRANDING.MENU_ITEM_LABEL}即可。`
       );
-      player?.runCommand("give @s yuehua:sm");
+      returnItemToPlayerOrDrop(player, new ItemStack("yuehua:sm", 1));
     }
   });
 

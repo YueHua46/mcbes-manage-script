@@ -3,7 +3,7 @@
  */
 
 import { world, system, Player, Vector3, type Block } from "@minecraft/server";
-import setting from "../system/services/setting";
+import { isOneClickEnabledForPlayer } from "./one-click-preferences";
 import { CropProfile, getProfileBySeed } from "./crop-profiles";
 import {
   BLOCKS_PER_JOB_SLICE,
@@ -31,8 +31,8 @@ type PlantJobContext = {
   tasks: PlantTask[];
 };
 
-function isPlantEnabled(): boolean {
-  return setting.getState("enableCropPlantOneClick") === true;
+function isPlantEnabled(player: Player): boolean {
+  return isOneClickEnabledForPlayer(player, "cropPlant");
 }
 
 function buildPlantChainTasks(player: Player, origin: Vector3, profile: CropProfile): PlantTask[] {
@@ -98,7 +98,7 @@ function registerPlantEvents(): void {
 
   itemStartUseOn.subscribe((event) => {
     try {
-      if (!isPlantEnabled()) return;
+      if (!isPlantEnabled(event.source)) return;
       if (!event.source.isSneaking) return;
 
       const itemId = event.itemStack?.typeId;

@@ -23,6 +23,7 @@ import type { ILand } from "../../../core/types";
 import { BRANDING } from "../../../core/constants";
 import type { IGuild, GuildRole, IPendingGuildInvite } from "../models/guild.model";
 import { CURRENT_GUILD_SCHEMA_VERSION } from "../models/guild.model";
+import guildVault from "./guild-vault";
 import { getGuildPlayerIndexDb } from "./guild-player-index-db";
 import { recordCreeperQuestSuccess } from "../../quest/integrations/creeper-quest-events";
 
@@ -516,6 +517,7 @@ class GuildService {
 
   /** 删除公会数据（金库随公会记录删除、坐标、公会领地、邀请、成员索引）；不记行为日志 */
   private disbandGuildDataCore(g: IGuild): void {
+    guildVault.deleteGuildVault(g.id);
     this.removeAllInvitesForGuild(g.id);
     this.removeAllGuildWaypointsForGuild(g);
     this.removeAllGuildLandsForGuild(g);

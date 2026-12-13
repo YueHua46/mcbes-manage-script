@@ -578,7 +578,7 @@ function openProgramStepConfig(
     return;
   }
   const form = new ModalFormData().title(PROGRAM_STEP_OPTIONS.find((option) => option.type === type)?.label ?? type);
-  const viewedBlock = player.getBlockFromViewDirection({ maxDistance: 16 })?.block;
+  const viewedBlock = player.getBlockFromViewDirection({ maxDistance: 16, usePreciseRaycast: true })?.block;
   const location = viewedBlock?.location ?? player.location;
   const players = world
     .getAllPlayers()
@@ -765,7 +765,7 @@ async function openFakePlayerBehaviorDdui(
   form.button(
     "读取我当前站位与视线目标",
     () => {
-      const block = player.getBlockFromViewDirection({ maxDistance: 16 })?.block;
+      const block = player.getBlockFromViewDirection({ maxDistance: 16, usePreciseRaycast: true })?.block;
       const direction = player.getViewDirection();
       const targetLocation = block?.location ?? {
         x: player.location.x + direction.x * 5,

@@ -35,6 +35,21 @@ function formatBytes(value: number | undefined): string {
 function buildSnapshot(): string {
   serverInfo.refreshEntityCounts();
   const onlinePlayers = getOnlineRealPlayers();
+  const pings: number[] = [];
+  for (const p of onlinePlayers) {
+    try {
+      if (typeof p.getPing === "function") {
+        const ms = Math.round(p.getPing());
+        if (Number.isFinite(ms) && ms >= 0) pings.push(ms);
+      }
+    } catch {
+      // ignore unsupported or disconnected players
+    }
+  }
+  const pingSummary =
+    pings.length > 0
+      ? `${Math.round(pings.reduce((sum, n) => sum + n, 0) / pings.length)}ms / 峰值 ${Math.max(...pings)}ms`
+      : "-";
   const tps = serverInfo.TPS || 0;
   const otherEntities = serverInfo.organismLength || 0;
   const items = serverInfo.itemsLength || 0;
@@ -45,7 +60,7 @@ function buildSnapshot(): string {
   const runningTasks = taskScheduler.getSnapshots().filter((task) => task.isRunning).length;
 
   return [
-    `${stat("TPS", tps, color.gold)}  ${color.darkGray("|")}  ${stat("在线", onlinePlayers.length)}`,
+    `${stat("TPS", tps, color.gold)}  ${color.darkGray("|")}  ${stat("在线", onlinePlayers.length)}  ${color.darkGray("|")}  ${stat("延迟", pingSummary)}`,
     `${stat("实体", totalEntities)}  ${color.gray("(")}${color.green("其他实体")} ${color.white(String(otherEntities))}${color.gray(" / ")}${color.gold("掉落物")} ${color.white(String(items))}${color.gray(")")}`,
     `${stat("模组存档占用", formatBytes(dynamicPropertyBytes))}  ${color.gray(`动态属性 ${dynamicPropertyCount} 项`)}`,
     "",
@@ -148,25 +163,50 @@ export async function openLiveServerPanel(player: Player, returnForm?: () => voi
   const snapshot = Observable.create(buildSnapshot());
   const form = CustomForm.create(player, "服务器实时面板");
 
-  form
-    .label(snapshot)
-    .divider()
-    .button("调度详情", () => {
-      safeClose(form);
-      system.run(() => openSchedulerDetailForm(player, () => openLiveServerPanel(player, returnForm)));
-    });
+  form.label(snapshot).divider();
 
-  if (isDebugUtilitiesAvailable()) {
-    form.button("调试诊断", () => {
-      safeClose(form);
-      system.run(() => void openDebugDiagnosticsPanel(player, () => openLiveServerPanel(player, returnForm)));
-    });
+  const rowButtons = [
+    {
+      label: "调度详情",
+      onClick: () => {
+        safeClose(form);
+        system.run(() => openSchedulerDetailForm(player, () => openLiveServerPanel(player, returnForm)));
+      },
+    },
+    ...(isDebugUtilitiesAvailable()
+      ? [
+          {
+            label: "调试诊断",
+            onClick: () => {
+              safeClose(form);
+              system.run(() => void openDebugDiagnosticsPanel(player, () => openLiveServerPanel(player, returnForm)));
+            },
+          },
+        ]
+      : [
+          {
+            label: "立即刷新",
+            onClick: () => {
+              snapshot.setData(buildSnapshot());
+            },
+          },
+        ]),
+    {
+      label: "返回",
+      onClick: () => {
+        safeClose(form);
+        system.run(() => returnForm?.());
+      },
+    },
+  ];
+
+  if (typeof form.multiButtonRow === "function") {
+    form.multiButtonRow(rowButtons);
+  } else {
+    for (const btn of rowButtons) {
+      form.button(btn.label, btn.onClick);
+    }
   }
-
-  form.button("返回", () => {
-    safeClose(form);
-    system.run(() => returnForm?.());
-  });
 
   const refreshRun = system.runInterval(() => {
     try {

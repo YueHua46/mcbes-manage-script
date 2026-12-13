@@ -8,6 +8,7 @@ import { CreeperModalFormData as ModalFormData } from "../../creeper-modal-form"
 import { color } from "../../../shared/utils/color";
 import { getOnlineRealPlayers } from "../../../shared/utils/online-players";
 import { Player, Vector3, world } from "@minecraft/server";
+import { getDduiCapabilities, safeCloseDduiForm } from "../../../features/platform/sapi-capabilities";
 import landManager from "../../../features/land/services/land-manager";
 import { FRAME_PROFILES } from "../../../features/land/services/land-boundary-frame";
 import { selectNearestBoundaryCandidates } from "../../../features/land/services/land-boundary-render-plan";
@@ -400,8 +401,178 @@ export function openLandAuthForm(player: Player, myLand: ILand, reopenDetail?: (
     return;
   }
 
+  void openLandAuthDduiOrLegacy(player, latest, reopenDetail);
+}
+
+async function openLandAuthDduiOrLegacy(player: Player, _myLand: ILand, reopenDetail?: () => void): Promise<void> {
+  const ddui = await getDduiCapabilities();
+  if (!ddui) {
+    openLandAuthLegacyForm(player, _myLand, reopenDetail);
+    return;
+  }
+
+  const fields: Array<{
+    key: keyof ILand["public_auth"];
+    label: string;
+    defaultVal: boolean;
+    initial: boolean;
+  }> = [
+    { key: "break", label: "破坏权限", defaultVal: false, initial: _myLand.public_auth.break },
+    { key: "place", label: "放置权限", defaultVal: false, initial: _myLand.public_auth.place },
+    { key: "useBlock", label: "方块通用交互权限", defaultVal: false, initial: _myLand.public_auth.useBlock },
+    { key: "isChestOpen", label: "箱子/容器是否公开", defaultVal: false, initial: _myLand.public_auth.isChestOpen },
+    { key: "useButton", label: "按钮/门是否公开", defaultVal: false, initial: _myLand.public_auth.useButton },
+    { key: "useEntity", label: "实体交互/驯服权限", defaultVal: false, initial: _myLand.public_auth.useEntity },
+    { key: "explode", label: "允许爆炸", defaultVal: false, initial: _myLand.public_auth.explode },
+    { key: "burn", label: "允许岩浆/燃烧", defaultVal: false, initial: _myLand.public_auth.burn },
+    { key: "useSign", label: "告示牌公开", defaultVal: false, initial: _myLand.public_auth.useSign },
+    {
+      key: "useSmelting",
+      label: "锻造/熔炉/床/唱片机公开",
+      defaultVal: false,
+      initial: _myLand.public_auth.useSmelting,
+    },
+    { key: "useRedstone", label: "红石类方块公开", defaultVal: false, initial: _myLand.public_auth.useRedstone },
+    {
+      key: "attackNeutralMobs",
+      label: "允许攻击中立生物",
+      defaultVal: false,
+      initial: _myLand.public_auth.attackNeutralMobs ?? false,
+    },
+    {
+      key: "allowEnter",
+      label: "允许非成员进入领地",
+      defaultVal: true,
+      initial: _myLand.public_auth.allowEnter ?? true,
+    },
+    {
+      key: "allowWater",
+      label: "允许领地内有水",
+      defaultVal: true,
+      initial: _myLand.public_auth.allowWater ?? true,
+    },
+    {
+      key: "allowWitherBoss",
+      label: "允许凋零BOSS进入",
+      defaultVal: false,
+      initial: _myLand.public_auth.allowWitherBoss ?? false,
+    },
+  ];
+
+  const observables = new Map<keyof ILand["public_auth"], ReturnType<typeof ddui.createBoolean>>();
+  const statusObs = ddui.createString(`§7当前领地: §f${_myLand.name} §7· 切换开关后点击「保存权限」生效`, false);
+
+  const form = ddui.createCustomForm(player, `领地公开权限 · ${_myLand.name}`, { topCloseButtonVisible: true });
+  form.label(statusObs).divider();
+
+  const presetButtons = [
+    {
+      label: "全部关闭",
+      onClick: () => {
+        for (const f of fields) observables.get(f.key)?.setData(false);
+        statusObs.setData("§e已应用「全部关闭」预览，请点击保存生效");
+      },
+    },
+    {
+      label: "恢复默认",
+      onClick: () => {
+        for (const f of fields) observables.get(f.key)?.setData(f.defaultVal);
+        statusObs.setData("§b已恢复默认安全权限预览，请点击保存生效");
+      },
+    },
+    {
+      label: "全部开放",
+      onClick: () => {
+        for (const f of fields) observables.get(f.key)?.setData(true);
+        statusObs.setData("§c已应用「全部开放」预览，请谨慎保存");
+      },
+    },
+  ];
+
+  if (ddui.hasMultiButtonRow) {
+    form.multiButtonRow(presetButtons);
+  } else {
+    for (const b of presetButtons) form.button(b.label, b.onClick);
+  }
+  form.divider();
+
+  for (const field of fields) {
+    const obs = ddui.createBoolean(field.initial, true);
+    observables.set(field.key, obs);
+    obs.subscribe(() => {
+      statusObs.setData(`§a已修改「${field.label}」，点击底部保存生效`);
+    });
+    form.toggle(field.label, obs);
+  }
+
+  form.divider();
+  const bottomActions = [
+    {
+      label: "保存权限",
+      onClick: () => {
+        const current = landManager.getLand(_myLand.name);
+        if (typeof current === "string") {
+          statusObs.setData(`§c保存失败: ${current}`);
+          return;
+        }
+        if (current.guildId && !playerIsAdmin(player) && !guildService.canOfficerManageGuildLand(player, current)) {
+          statusObs.setData("§c你的职位已变化，无法保存该公会领地权限。");
+          return;
+        }
+        const public_auth = {
+          break: observables.get("break")?.getData() ?? false,
+          place: observables.get("place")?.getData() ?? false,
+          useBlock: observables.get("useBlock")?.getData() ?? false,
+          isChestOpen: observables.get("isChestOpen")?.getData() ?? false,
+          useButton: observables.get("useButton")?.getData() ?? false,
+          useEntity: observables.get("useEntity")?.getData() ?? false,
+          explode: observables.get("explode")?.getData() ?? false,
+          burn: observables.get("burn")?.getData() ?? false,
+          useSign: observables.get("useSign")?.getData() ?? false,
+          useSmelting: observables.get("useSmelting")?.getData() ?? false,
+          useRedstone: observables.get("useRedstone")?.getData() ?? false,
+          attackNeutralMobs: observables.get("attackNeutralMobs")?.getData() ?? false,
+          allowEnter: observables.get("allowEnter")?.getData() ?? true,
+          allowWater: observables.get("allowWater")?.getData() ?? true,
+          allowWitherBoss: observables.get("allowWitherBoss")?.getData() ?? false,
+        };
+        landManager.db.set(current.name, { ...current, public_auth });
+        safeCloseDduiForm(form);
+        player.sendMessage(color.green(`领地「${current.name}」公开权限已保存！`));
+        if (reopenDetail) reopenDetail();
+        else {
+          const fresh = landManager.getLand(current.name);
+          if (typeof fresh !== "string") openLandDetailForm(player, fresh);
+        }
+      },
+    },
+    {
+      label: "取消返回",
+      onClick: () => {
+        safeCloseDduiForm(form);
+        if (reopenDetail) reopenDetail();
+        else {
+          const fresh = landManager.getLand(_myLand.name);
+          if (typeof fresh !== "string") openLandDetailForm(player, fresh);
+        }
+      },
+    },
+  ];
+  if (ddui.hasMultiButtonRow) {
+    form.multiButtonRow(bottomActions);
+  } else {
+    for (const b of bottomActions) form.button(b.label, b.onClick);
+  }
+
+  try {
+    await form.show();
+  } catch {
+    openLandAuthLegacyForm(player, _myLand, reopenDetail);
+  }
+}
+
+function openLandAuthLegacyForm(player: Player, _myLand: ILand, reopenDetail?: () => void): void {
   const form = new ModalFormData();
-  const _myLand = latest;
 
   form.title("领地公开权限");
   form.toggle(color.white("破坏权限"), {

@@ -3,7 +3,7 @@
  */
 
 import { world, system, Player, Vector3, ItemStack, BlockPermutation, Dimension, type Block } from "@minecraft/server";
-import setting from "../system/services/setting";
+import { isOneClickEnabledForPlayer } from "./one-click-preferences";
 import { CropProfile, CROP_PROFILES, getProfileByBlock, getClipInteractProfiles } from "./crop-profiles";
 import {
   BLOCKS_PER_JOB_SLICE,
@@ -36,8 +36,8 @@ type HarvestJobContext = {
   tasks: HarvestTask[];
 };
 
-function isHarvestEnabled(): boolean {
-  return setting.getState("enableCropHarvestOneClick") === true;
+function isHarvestEnabled(player: Player): boolean {
+  return isOneClickEnabledForPlayer(player, "cropHarvest");
 }
 
 function getProfileById(id: string): CropProfile | undefined {
@@ -204,9 +204,8 @@ function onPlayerClipCrop(player: Player, block: Block, profile: CropProfile, to
 
 world.afterEvents.playerBreakBlock.subscribe((event) => {
   try {
-    if (!isHarvestEnabled()) return;
-
     const { player, dimension, block } = event;
+    if (!isHarvestEnabled(player)) return;
     const brokenId = event.brokenBlockPermutation.type.id;
     const profile = getProfileByBlock(brokenId);
     if (!profile) return;
@@ -226,7 +225,7 @@ world.afterEvents.playerBreakBlock.subscribe((event) => {
 
 world.afterEvents.playerInteractWithBlock.subscribe((event) => {
   try {
-    if (!isHarvestEnabled()) return;
+    if (!isHarvestEnabled(event.player)) return;
     if (!event.isFirstEvent) return;
     if (!event.player.isSneaking) return;
 

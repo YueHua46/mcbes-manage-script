@@ -3,8 +3,8 @@ import { counterGoal, inventoryGoal, milestoneGoal, worldChapter, worldPresetQue
 
 export const worldFarmChapter: QuestChapterDefinition = worldChapter({
   id: "world.farm",
-  title: "白天种地，晚上数羊",
-  description: "从第一批作物到忠诚伙伴，冒险之外也得把日子过起来，最好还能顺便收点蜂蜜。",
+  title: "田园农牧",
+  description: "开垦沃土、驯养牲畜、结识忠实伙伴并采集甘甜蜂蜜，体验悠然的田园生活。",
   order: 6,
   unlockRule: { type: "always" },
   questIds: [
@@ -20,9 +20,9 @@ export const worldFarmChapter: QuestChapterDefinition = worldChapter({
 export const worldFarmQuests: QuestDefinitionV2[] = [
   worldPresetQuest({
     id: "preset.world.farm.plant",
-    title: "十六次弯腰，农田开张",
-    description: "成功种植 16 次基础作物。必须是有效播种事件，把种子拿在手里对着土地发呆不会增加进度。",
-    completionMessage: "十六株作物落地，农田终于像个长期项目。",
+    title: "春耕播种",
+    description: "亲手开垦并成功种下 16 株基础农作物，为家园建立稳定的粮田。",
+    completionMessage: "嫩苗破土而出，田园生活就此展开。",
     chapterId: "world.farm",
     order: 1,
     rarity: "common",
@@ -34,9 +34,9 @@ export const worldFarmQuests: QuestDefinitionV2[] = [
   }),
   worldPresetQuest({
     id: "preset.world.farm.harvest",
-    title: "成熟再收，拒绝拔苗助长",
-    description: "累计收获 64 次或单位成熟基础作物。只有成熟收获会计数，刚种下就挖掉不叫丰收，叫返工。",
-    completionMessage: "六十四份成熟收获入账，粮仓开始有底气。",
+    title: "五谷丰登",
+    description: "等待作物完全成熟后累计收获 64 份基础农作物，充实你的粮仓。",
+    completionMessage: "满载丰收喜悦，仓廪充实无忧。",
     chapterId: "world.farm",
     order: 2,
     rarity: "rare",
@@ -53,9 +53,9 @@ export const worldFarmQuests: QuestDefinitionV2[] = [
   }),
   worldPresetQuest({
     id: "preset.world.farm.breed",
-    title: "两颗爱心，一个新成员",
-    description: "成功繁殖一次动物。喂食动作只是开始，系统必须确认幼崽真正出生，爱心粒子不能单独交作业。",
-    completionMessage: "第一只幼崽出生，牧场人口开始自然增长。",
+    title: "生机初现",
+    description: "喂养一对动物使其成功繁衍，迎接牧场中诞生的第一只幼崽。",
+    completionMessage: "新生命降临，牧场渐渐热闹起来。",
     chapterId: "world.farm",
     order: 3,
     rarity: "common",
@@ -67,9 +67,9 @@ export const worldFarmQuests: QuestDefinitionV2[] = [
   }),
   worldPresetQuest({
     id: "preset.world.farm.rancher",
-    title: "爱心粒子，批量生产",
-    description: "在第一次繁殖后累计成功繁殖 10 次动物。物种不限，每次都必须有可靠的新生结果。",
-    completionMessage: "十次繁殖完成，牧场主身份正式生效。",
+    title: "牧场兴旺",
+    description: "悉心照料并累计成功繁殖 10 次动物，打造生机勃勃的牧场。",
+    completionMessage: "牧场日渐繁盛，你已成为经验老道的牧场主。",
     chapterId: "world.farm",
     order: 4,
     rarity: "rare",
@@ -82,9 +82,9 @@ export const worldFarmQuests: QuestDefinitionV2[] = [
   }),
   worldPresetQuest({
     id: "preset.world.farm.tame",
-    title: "项圈一亮，队友上线",
-    description: "成功驯服一只狼或猫。必须确认归属关系真正建立，递出骨头或鱼但被拒绝不算收获伙伴。",
-    completionMessage: "忠诚伙伴加入队伍，独自旅行正式成为过去。",
+    title: "忠诚伙伴",
+    description: "用骨头或鲜鱼成功驯服一只狼或猫，收获旅途中最可靠的同行伙伴。",
+    completionMessage: "从此冒险不再孤单，忠实的伙伴将与你并肩同行。",
     chapterId: "world.farm",
     order: 5,
     rarity: "rare",
@@ -102,9 +102,9 @@ export const worldFarmQuests: QuestDefinitionV2[] = [
   }),
   worldPresetQuest({
     id: "preset.world.farm.honey",
-    title: "甜是甜，小心有刺",
-    description: "让背包里出现一瓶蜂蜜。采集前记得照顾蜂群情绪，篝火和耐心通常比被整窝追着跑更体面。",
-    completionMessage: "蜂蜜装瓶成功，这份甜没有白挨蜇。",
+    title: "林间采蜜",
+    description: "在不激怒蜂群的情况下用玻璃瓶采集并拥有一瓶金黄甘甜的蜂蜜。",
+    completionMessage: "清甜醇厚的蜂蜜收入囊中。",
     chapterId: "world.farm",
     order: 6,
     rarity: "common",

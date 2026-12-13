@@ -135,9 +135,9 @@ test("world copy, goals, stable ids and release gates are complete", () => {
     assert.match(quest.id, /^preset\.world\.[a-z0-9_.-]+$/);
     assert.equal(quest.source, "preset", quest.id);
     assert.equal(quest.definitionVersion, 1, quest.id);
-    assert.ok(quest.title.length >= 6, `${quest.id} title`);
-    assert.ok(quest.description.length >= 30, `${quest.id} description`);
-    assert.ok(quest.completionMessage.length >= 12 && quest.completionMessage.length <= 40, `${quest.id} completion`);
+    assert.ok(quest.title.length >= 3 && quest.title.length <= 12, `${quest.id} title`);
+    assert.ok(quest.description.length >= 16, `${quest.id} description`);
+    assert.ok(quest.completionMessage.length >= 8 && quest.completionMessage.length <= 40, `${quest.id} completion`);
     assert.ok(quest.requiredCapabilities.length > 0, `${quest.id} capabilities`);
     assert.ok(quest.goals.length > 0, `${quest.id} goals`);
     assert.equal(

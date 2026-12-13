@@ -103,11 +103,20 @@ class IdentityService {
       profile = this.createProfile(name);
     }
 
+    const runtimePersistentId = (() => {
+      try {
+        const pid = (player as unknown as { persistentId?: string }).persistentId;
+        return typeof pid === "string" && pid.trim().length > 0 ? pid.trim() : undefined;
+      } catch {
+        return undefined;
+      }
+    })();
+
     profile.currentName = name;
     profile.knownNames = uniquePush(profile.knownNames, name);
     profile.lastSeenAt = now;
     profile.lastRuntimeId = player.id;
-    profile.persistentIds = uniquePush(profile.persistentIds, extra?.persistentId ?? undefined);
+    profile.persistentIds = uniquePush(profile.persistentIds, extra?.persistentId ?? runtimePersistentId);
     profile.xuids = uniquePush(profile.xuids, extra?.xuid ?? undefined);
 
     this.setIdentityProperty(player, profile.id);

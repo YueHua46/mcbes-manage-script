@@ -114,8 +114,8 @@ function quest(input: PresetQuestInput): QuestDefinitionV2 {
 export const coreFirstSlicePack: QuestPackDefinition = {
   id: "preset.core",
   version: 1,
-  title: "方块世界，先活下来再说",
-  description: "从第一块木头到下界火海，一本不太正经、但确实管用的生存手册。",
+  title: "主线征程",
+  description: "从荒野求生起步，一路深入矿脉、下界与末地，完整见证你的冒险历程。",
   category: "core",
   defaultEnabled: true,
   releaseState: "active",
@@ -128,8 +128,8 @@ export const coreFirstSliceChapters: QuestChapterDefinition[] = [
   {
     id: "core.survival",
     packId: "preset.core",
-    title: "先别急着打末影龙",
-    description: "第一天的目标很朴素：有工具、有炉子，天黑以后尽量别露宿。",
+    title: "初入荒野",
+    description: "收集木材、打造工具与熔炉，在第一个夜晚降临前站稳脚跟。",
     order: 1,
     releaseState: "active",
     unlockRule: ALWAYS,
@@ -144,8 +144,8 @@ export const coreFirstSliceChapters: QuestChapterDefinition[] = [
   {
     id: "core.mining",
     packId: "preset.core",
-    title: "往下挖，总会有好东西",
-    description: "铁可以没有排面，钻石必须有；顺便把装备也卷起来。",
+    title: "深入矿脉",
+    description: "向地底进发，冶炼铁器、铸造盔甲，寻找深层矿脉中的珍贵钻石。",
     order: 2,
     releaseState: "active",
     unlockRule: {
@@ -168,8 +168,8 @@ export const coreFirstSliceChapters: QuestChapterDefinition[] = [
   {
     id: "core.nether",
     packId: "preset.core",
-    title: "下界欢迎你（大概）",
-    description: "门那边很热，原住民脾气也不太好，记得带把趁手的家伙。",
+    title: "炽热下界",
+    description: "点亮黑曜石传送门，踏入熔岩与要塞交织的下界维度。",
     order: 4,
     releaseState: "active",
     unlockRule: {
@@ -187,8 +187,8 @@ export const coreFirstSliceChapters: QuestChapterDefinition[] = [
 export const coreFirstSliceQuests: QuestDefinitionV2[] = [
   quest({
     id: "preset.core.survival.first_log",
-    title: "要致富，先撸树",
-    description: "先收好 4 块任意原木。别问为什么，所有宏伟工程都从对树下手开始。",
+    title: "初识原木",
+    description: "采集并获得 4 块任意原木，迈出荒野生存的第一步。",
     chapterId: "core.survival",
     order: 1,
     rarity: "common",
@@ -205,8 +205,8 @@ export const coreFirstSliceQuests: QuestDefinitionV2[] = [
   }),
   quest({
     id: "preset.core.survival.crafting_table",
-    title: "四格小桌，手搓万物",
-    description: "让背包里出现一个工作台。四块木板放下去，生产力这不就来了吗。",
+    title: "匠人之始",
+    description: "制作并拥有一个工作台，解锁更多工具与建材的合成配方。",
     chapterId: "core.survival",
     order: 2,
     rarity: "common",
@@ -224,8 +224,8 @@ export const coreFirstSliceQuests: QuestDefinitionV2[] = [
   }),
   quest({
     id: "preset.core.survival.stone_pickaxe",
-    title: "木镐：你的班就上到这儿",
-    description: "准备一把石镐。木镐可以退休了，真正的矿工现在才打卡。",
+    title: "石器时代",
+    description: "制作并拥有一把石镐，开始采集更坚硬的岩石与矿物。",
     chapterId: "core.survival",
     order: 3,
     rarity: "common",
@@ -243,8 +243,8 @@ export const coreFirstSliceQuests: QuestDefinitionV2[] = [
   }),
   quest({
     id: "preset.core.survival.furnace",
-    title: "炉子一摆，家业就来",
-    description: "把熔炉揣进背包。会烤肉只是副业，炼矿才是正经事。",
+    title: "炉火初燃",
+    description: "制作并拥有一座熔炉，用于烧制食物与冶炼金属矿石。",
     chapterId: "core.survival",
     order: 4,
     rarity: "common",
@@ -254,8 +254,8 @@ export const coreFirstSliceQuests: QuestDefinitionV2[] = [
   }),
   quest({
     id: "preset.core.mining.iron_ingots",
-    title: "铁饭碗，自己打",
-    description: "累计获得 16 个铁锭。先别全做桶，咱们还有一身家当要置办。",
+    title: "冶炼生铁",
+    description: "累计获得 16 个铁锭，为升级工具与防具储备基础金属。",
     chapterId: "core.mining",
     order: 1,
     rarity: "common",
@@ -278,8 +278,8 @@ export const coreFirstSliceQuests: QuestDefinitionV2[] = [
   }),
   quest({
     id: "preset.core.mining.iron_pickaxe",
-    title: "铁镐一响，矿洞开场",
-    description: "准备一把铁镐。石头挖得动，钻石也终于轮得到你惦记了。",
+    title: "铁器开矿",
+    description: "制作并拥有一把铁镐，获得开采金矿、红石与钻石的能力。",
     chapterId: "core.mining",
     order: 2,
     rarity: "common",
@@ -291,8 +291,8 @@ export const coreFirstSliceQuests: QuestDefinitionV2[] = [
   }),
   quest({
     id: "preset.core.mining.full_iron_armor",
-    title: "铁皮罐头，堂堂登场",
-    description: "把铁头盔、胸甲、护腿和靴子全部穿好。少一件，都不算全副武装。",
+    title: "全副武装",
+    description: "同时穿戴全套铁质盔甲（头盔、胸甲、护腿与靴子），稳固自身防护。",
     chapterId: "core.mining",
     order: 3,
     rarity: "rare",
@@ -333,8 +333,8 @@ export const coreFirstSliceQuests: QuestDefinitionV2[] = [
   }),
   quest({
     id: "preset.core.mining.first_diamond",
-    title: "这颗蓝的，含金量很高",
-    description: "获得至少 1 颗钻石。蓝光一闪，今天这趟矿洞就算没白下。",
+    title: "深层微光",
+    description: "在矿洞深处获得你的第一颗钻石，正式步入高阶装备阶段。",
     chapterId: "core.mining",
     order: 4,
     rarity: "rare",
@@ -356,8 +356,8 @@ export const coreFirstSliceQuests: QuestDefinitionV2[] = [
   }),
   quest({
     id: "preset.core.mining.diamond_pickaxe",
-    title: "鸟枪换钻镐",
-    description: "让背包里出现一把钻石镐。效率先不谈，气质已经完全不一样了。",
+    title: "钻石之锋",
+    description: "制作并拥有一把钻石镐，足以开采最坚硬的黑曜石。",
     chapterId: "core.mining",
     order: 5,
     rarity: "rare",
@@ -376,8 +376,8 @@ export const coreFirstSliceQuests: QuestDefinitionV2[] = [
   }),
   quest({
     id: "preset.core.mining.obsidian",
-    title: "黑得发亮，硬得离谱",
-    description: "累计获得 10 块黑曜石。它挖得慢，但通往新世界的门票从不便宜。",
+    title: "黑曜之门",
+    description: "累计开采并获得 10 块黑曜石，集齐搭建下界传送门所需的材料。",
     chapterId: "core.mining",
     order: 6,
     rarity: "rare",
@@ -400,8 +400,8 @@ export const coreFirstSliceQuests: QuestDefinitionV2[] = [
   }),
   quest({
     id: "preset.core.nether.enter",
-    title: "主世界待腻了",
-    description: "亲自跨进下界一次。进去可以，记得认路，传送门可不会追着你跑。",
+    title: "初入下界",
+    description: "穿越下界传送门，首次踏足炽热危险的下界维度。",
     chapterId: "core.nether",
     order: 1,
     rarity: "rare",
@@ -421,8 +421,8 @@ export const coreFirstSliceQuests: QuestDefinitionV2[] = [
   }),
   quest({
     id: "preset.core.nether.blaze_hunter",
-    title: "你火气很大啊",
-    description: "击杀 5 只烈焰人。既然它们火气这么大，那就顺手帮忙降降温。",
+    title: "烈焰猎手",
+    description: "在下界要塞中击败 5 只烈焰人，夺取通往下一阶段的火焰之力。",
     chapterId: "core.nether",
     order: 2,
     rarity: "rare",

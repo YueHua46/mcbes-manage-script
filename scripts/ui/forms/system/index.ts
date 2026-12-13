@@ -12,6 +12,8 @@ import { getOnlineRealPlayerByName, getOnlineRealPlayers } from "../../../shared
 import setting from "../../../features/system/services/setting";
 import { openServerMenuForm } from "../server";
 import { openDialogForm, openConfirmDialogForm } from "../../../ui/components/dialog";
+import { openServerChatColorPickerForm } from "../../components/chat-color-picker";
+import { formatColorCodeLabel } from "../../../features/player/services/player-settings";
 import guildService from "../../../features/guild/services/guild-service";
 import wayPoint from "../../../features/waypoint/services/waypoint";
 import { isAdmin } from "../../../shared/utils/common";
@@ -366,8 +368,7 @@ export function openGeneralSettingsForm(player: Player): void {
     { key: "maxLandBlocks", name: "领地最大方块数", type: "number" },
     { key: "maxPrivatePointsPerPlayer", name: "每玩家最大私人坐标点数", type: "number" },
     { key: "maxPublicPointsPerPlayer", name: "每玩家最大公开坐标点数", type: "number" },
-    { key: "playerNameColor", name: "玩家名称颜色", type: "string" },
-    { key: "playerChatColor", name: "聊天颜色", type: "string" },
+    { key: "chatColorTheme", name: "全服聊天配色（名称与发言）", type: "colorTheme" },
     { key: "trialModeDuration", name: "试玩模式时长(秒)", type: "number" },
     { key: "land1BlockPerPrice", name: "领地每方块价格", type: "number" },
     { key: "daily_gold_limit", name: "每日金币获取上限", type: "number" },
@@ -382,9 +383,15 @@ export function openGeneralSettingsForm(player: Player): void {
   ];
 
   settingItems.forEach((item) => {
+    if (item.type === "colorTheme") {
+      const nameColorLabel = formatColorCodeLabel(String(setting.getState("playerNameColor") ?? "§f"));
+      const chatColorLabel = formatColorCodeLabel(String(setting.getState("playerChatColor") ?? "§f"));
+      form.button(`${item.name}\n名称: ${nameColorLabel} | 发言: ${chatColorLabel}`, "textures/icons/name_color");
+      return;
+    }
     const currentValue = setting.getState(item.key as any);
     // 第二行用高对比辅助色，避免表单按钮背景上发灰发蓝看不清。
-    form.button(`${item.name}\n当前: ${currentValue}`, "textures/icons/gadgets");
+    form.button(`${item.name}\n当前: ${String(currentValue)}`, "textures/icons/gadgets");
   });
 
   form.button("返回", "textures/icons/back");
@@ -399,6 +406,10 @@ export function openGeneralSettingsForm(player: Player): void {
 
     if (typeof data.selection === "number" && data.selection < settingItems.length) {
       const selectedItem = settingItems[data.selection];
+      if (selectedItem.type === "colorTheme") {
+        openServerChatColorPickerForm(player, () => openGeneralSettingsForm(player));
+        return;
+      }
       openEditSettingForm(player, selectedItem.key, selectedItem.name, selectedItem.type as "number" | "string", () =>
         openGeneralSettingsForm(player)
       );

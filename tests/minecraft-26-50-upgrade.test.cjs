@@ -28,8 +28,8 @@ test("icon generation retains stairs, rejects unknown versions and checks actual
   assert.equal(generator.isObtainableTypeId("minecraft:air"), false);
   assert.equal(generator.isObtainableTypeId("minecraft:oak_double_slab"), false);
   const source = JSON.parse(read("tools/vanilla-icon-source.json"));
-  assert.equal(generator.resolveGitRef("1.26.52"), source.commit);
-  assert.throws(() => generator.resolveGitRef("1.26.60"), /正式版图标数据源/);
+  assert.equal(generator.resolveGitRef("1.26.70"), source.commit);
+  assert.throws(() => generator.resolveGitRef("1.26.80"), /正式版图标数据源/);
   assert.equal(generator.hasTextureFile("textures/items/missing_upgrade_fixture", new Set()), false);
   assert.equal(
     generator.hasTextureFile("textures/blocks/poplar_log", new Set(["resource_pack/textures/blocks/poplar_log.tga"])),
@@ -40,7 +40,7 @@ test("icon generation retains stairs, rejects unknown versions and checks actual
     "textures/blocks/shelf_mushroom_small"
   );
   const map = load(read("scripts/assets/vanilla-item-icon-paths.ts")).vanillaItemIconPaths;
-  assert.equal(Object.keys(map).filter((id) => id.endsWith("_stairs")).length, 97);
+  assert.equal(Object.keys(map).filter((id) => id.endsWith("_stairs")).length, 102);
   for (const color of [
     "white",
     "orange",

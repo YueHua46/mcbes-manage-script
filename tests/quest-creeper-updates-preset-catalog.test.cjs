@@ -68,6 +68,12 @@ const expected = [
   ["preset.update.chaos.tnt", "C", "epic", 500, 180],
   ["preset.update.chaos.geyser", "B", "epic", 350, 120],
   ["preset.update.chaos.bounce_disc", "A", "legendary", 700, 260],
+  ["preset.update.deep_freeze.ice_caves", "B", "rare", 180, 60],
+  ["preset.update.deep_freeze.ice_crystal", "A", "common", 120, 40],
+  ["preset.update.deep_freeze.icicle", "A", "common", 120, 40],
+  ["preset.update.deep_freeze.brittle_ice", "A", "rare", 160, 55],
+  ["preset.update.deep_freeze.craft_masonry", "A", "rare", 180, 60],
+  ["preset.update.deep_freeze.frostbite", "A", "epic", 260, 90],
 ];
 
 const expectedByPack = {
@@ -77,15 +83,16 @@ const expectedByPack = {
   "preset.update.mounts": 7,
   "preset.update.tiny": 5,
   "preset.update.chaos": 9,
+  "preset.update.deep_freeze": 6,
 };
 
-test("creeper and update catalogs contain the exact forty-three v1.4 tasks", () => {
+test("creeper and update catalogs contain all preset tasks including 26.70 Deep Freeze", () => {
   const quests = content.creeperAndUpdateQuests;
-  assert.equal(quests.length, 43);
-  assert.equal(new Set(quests.map((quest) => quest.id)).size, 43);
+  assert.equal(quests.length, 49);
+  assert.equal(new Set(quests.map((quest) => quest.id)).size, 49);
   assert.deepEqual(quests.map((quest) => quest.id).sort(), expected.map(([id]) => id).sort());
-  assert.equal(content.creeperAndUpdatePacks.length, 6);
-  assert.equal(content.creeperAndUpdateChapters.length, 6);
+  assert.equal(content.creeperAndUpdatePacks.length, 7);
+  assert.equal(content.creeperAndUpdateChapters.length, 7);
   assert.deepEqual(
     Object.fromEntries(
       content.creeperAndUpdatePacks.map((pack) => [pack.id, quests.filter((quest) => quest.packId === pack.id).length])
@@ -93,7 +100,13 @@ test("creeper and update catalogs contain the exact forty-three v1.4 tasks", () 
     expectedByPack
   );
   assert.equal(
-    content.creeperAndUpdatePacks.every((pack) => pack.defaultEnabled === false),
+    content.creeperAndUpdatePacks
+      .filter((pack) => pack.id !== "preset.update.deep_freeze")
+      .every((pack) => pack.defaultEnabled === false),
+    true
+  );
+  assert.equal(
+    content.creeperAndUpdatePacks.find((pack) => pack.id === "preset.update.deep_freeze")?.defaultEnabled,
     true
   );
   assert.equal(
@@ -119,14 +132,14 @@ test("creeper and update reliability, rarity and rewards exactly match v1.4", ()
         content.creeperAndUpdateQuests.filter((quest) => quest.reliability === reliability).length,
       ])
     ),
-    { A: 22, B: 19, C: 2 }
+    { A: 27, B: 20, C: 2 }
   );
 });
 
 test("future content is capability-gated and lower-confidence tasks never masquerade as active", () => {
   const updatePacks = content.creeperAndUpdatePacks.filter((pack) => pack.id.startsWith("preset.update."));
   for (const pack of updatePacks) {
-    assert.equal(pack.defaultEnabled, false, pack.id);
+    assert.equal(pack.defaultEnabled, pack.id === "preset.update.deep_freeze", pack.id);
     assert.equal(pack.requiredCapabilities.length, 1, pack.id);
     assert.match(pack.requiredCapabilities[0], /^cap\.content\.minecraft\.[a-z0-9_]+\.v1$/, pack.id);
     const quests = content.creeperAndUpdateQuests.filter((quest) => quest.packId === pack.id);
@@ -155,9 +168,9 @@ test("all forty-three definitions have actionable Chinese copy, goals and stable
     assert.match(quest.id, /^preset\.(?:creeper|update)\.[a-z0-9_.-]+$/);
     assert.equal(quest.source, "preset", quest.id);
     assert.equal(quest.definitionVersion, 1, quest.id);
-    assert.ok(quest.title.length >= 6, `${quest.id} title`);
-    assert.ok(quest.description.length >= 30, `${quest.id} description`);
-    assert.ok(quest.completionMessage.length >= 12 && quest.completionMessage.length <= 40, `${quest.id} completion`);
+    assert.ok(quest.title.length >= 3 && quest.title.length <= 12, `${quest.id} title`);
+    assert.ok(quest.description.length >= 16, `${quest.id} description`);
+    assert.ok(quest.completionMessage.length >= 8 && quest.completionMessage.length <= 40, `${quest.id} completion`);
     assert.ok(quest.goals.length > 0, `${quest.id} goals`);
     assert.ok(quest.requiredCapabilities.length > 0, `${quest.id} capabilities`);
     assert.equal(

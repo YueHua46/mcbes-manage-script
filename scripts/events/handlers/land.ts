@@ -1898,8 +1898,48 @@ export function registerLandEvents(): void {
     if (!source || source.typeId !== "minecraft:player") return;
     if (itemStack?.typeId !== "minecraft:stick") return;
     const player = source as Player;
-    if (!player.isSneaking) return;
-    cancelLandSelection(player);
+    if (player.isSneaking) {
+      cancelLandSelection(player);
+      return;
+    }
+
+    // 1.26.70 精准射线远程圈地选点：非潜行手持木棍右键指向远处方块，依次设置起点/终点
+    if (setting.getState("land") !== true) return;
+    const hit = player.getBlockFromViewDirection({ maxDistance: 32, usePreciseRaycast: true });
+    if (!hit?.block) return;
+
+    const loc = { x: hit.block.location.x, y: hit.block.location.y + 1, z: hit.block.location.z };
+    const playerId = player.name;
+    const landArea = landAreas.get(playerId) || {
+      lastChangeTime: Date.now(),
+    };
+
+    if (!landArea.start || (landArea.start && landArea.end)) {
+      landArea.start = loc;
+      landArea.end = undefined;
+      landArea.lastChangeTime = Date.now();
+      useNotify(
+        "chat",
+        player,
+        color.green(`已通过精准射线设置领地起点：${color.yellow(`${loc.x}, ${loc.y}, ${loc.z}`)}（再次右键设置终点）`)
+      );
+    } else {
+      landArea.end = loc;
+      landArea.lastChangeTime = Date.now();
+      useNotify(
+        "chat",
+        player,
+        color.green(`已通过精准射线设置领地终点：${color.yellow(`${loc.x}, ${loc.y}, ${loc.z}`)}`)
+      );
+    }
+
+    landAreas.set(playerId, landArea);
+    landParticle.createLandSelectionGuide(player, buildLandSelectionGuide(player, landArea));
+    try {
+      player.playSound(landArea.end ? "random.orb" : "random.click");
+    } catch {
+      // ignore sound failures
+    }
   });
 
   const itemStartUseOn = (world.afterEvents as any).itemStartUseOn;
@@ -2279,16 +2319,33 @@ export function registerLandEvents(): void {
       return;
     }
 
-    // 检查箱子权限
+    // 检查箱子权限（兼容 1.26.70 自定义方块容器 BlockInventoryComponent、雕纹书架与唱片机联动箱子）
+    let hasGenericInventory = false;
+    try {
+      hasGenericInventory = block.getComponent("minecraft:inventory") !== undefined;
+    } catch {
+      hasGenericInventory = false;
+    }
     if (
       chests.includes(blockTypeId as MinecraftBlockTypes) ||
-      blockTypeContainsAny(blockTypeId, CONTAINER_BLOCK_KEYWORDS)
+      blockTypeContainsAny(blockTypeId, CONTAINER_BLOCK_KEYWORDS) ||
+      blockTypeId === "minecraft:chiseled_bookshelf" ||
+      hasGenericInventory
     ) {
       if (!insideLand.public_auth.isChestOpen) {
         event.cancel = true;
         sendLandWarning(playerName, ownerName);
       }
       return;
+    }
+
+    // 1.26.70 脆冰与冰柱交互保护（防止无破坏权限访客触发碎裂或状态变动）
+    if (blockTypeId === "minecraft:brittle_ice" || blockTypeId === "minecraft:icicle") {
+      if (!isLandBreakAllowed(player, insideLand)) {
+        event.cancel = true;
+        sendLandWarning(playerName, ownerName);
+        return;
+      }
     }
 
     // 检查按钮权限
@@ -2525,6 +2582,77 @@ export function registerLandEvents(): void {
       return isInside ? insideLand?.public_auth?.explode : true;
     });
     event.setImpactedBlocks(impact);
+  });
+
+  /**
+   * 玩家攻击领地内生物（前置攻击拦截：若引擎提供 playerItemAttackEntity 则在伤害与击退生效前拦截）
+   */
+  subscribePreviewEvent<{
+    cancel: boolean;
+    player?: Player;
+    target?: Entity;
+  }>("playerItemAttackEntity", (event) => {
+    const attacker = event.player;
+    const target = event.target;
+    if (!attacker || !target || target.typeId === "minecraft:player") return;
+
+    const { isInside, insideLand } = landManager.testLand(target.location, target.dimension.id);
+    if (!isInside || !insideLand) return;
+
+    if (LAND_BREAK_PROTECTED_ENTITY_TYPE_IDS.has(target.typeId)) {
+      if (isLandBreakAllowed(attacker, insideLand)) return;
+      event.cancel = true;
+      warnDeniedLandEntityBreaking(attacker, target, insideLand);
+      return;
+    }
+
+    if (insideLand.owner === attacker.name || isAdmin(attacker)) return;
+    const hasLandProtectionTag = target.nameTag && target.nameTag.trim() === "领地保护";
+    if (isMonster(target) && !hasLandProtectionTag) return;
+    if (insideLand.public_auth.attackNeutralMobs === true) return;
+    if (landManager.isPlayerTrustedOnLand(insideLand, attacker.name)) return;
+
+    event.cancel = true;
+    const playerName = attacker.name;
+    const ownerName = insideLand.owner;
+    system.run(() => {
+      const p = getOnlineRealPlayers().find((pl) => pl.name === playerName);
+      if (p) {
+        useNotify(
+          "chat",
+          p,
+          color.red(`这里是 ${color.yellow(ownerName)} ${color.red("的领地，你没有权限攻击这里的生物！")}`)
+        );
+      }
+    });
+  });
+
+  /**
+   * 领地内生物驯服保护（1.26.x entityTamed beforeEvent）
+   */
+  world.beforeEvents.entityTamed?.subscribe((event) => {
+    const tamingEntity = event.tamingEntity;
+    const target = event.entity;
+    if (!tamingEntity || tamingEntity.typeId !== "minecraft:player" || !target) return;
+    const tamer = tamingEntity as Player;
+    const { isInside, insideLand } = landManager.testLand(target.location, target.dimension.id);
+    if (!isInside || !insideLand) return;
+    if (insideLand.owner === tamer.name || isAdmin(tamer)) return;
+    if (landManager.isPlayerTrustedOnLand(insideLand, tamer.name)) return;
+    if (insideLand.public_auth.useEntity === true) return;
+    event.cancel = true;
+    const tamerName = tamer.name;
+    const ownerName = insideLand.owner;
+    system.run(() => {
+      const p = getOnlineRealPlayers().find((pl) => pl.name === tamerName);
+      if (p) {
+        useNotify(
+          "chat",
+          p,
+          color.red(`这里是 ${color.yellow(ownerName)} ${color.red("的领地，你没有权限驯服这里的生物！")}`)
+        );
+      }
+    });
   });
 
   /**

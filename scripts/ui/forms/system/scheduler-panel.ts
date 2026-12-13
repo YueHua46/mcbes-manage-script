@@ -92,17 +92,38 @@ async function openLiveSchedulerDetailForm(player: Player, returnForm?: () => vo
   const snapshot = Observable.create(buildDetailBody());
   const form = CustomForm.create(player, "调度器详情");
 
-  form
-    .label(snapshot)
-    .divider()
-    .button("任务开关", () => {
-      safeClose(form);
-      system.run(() => openSchedulerToggleForm(player, () => openSchedulerDetailForm(player, returnForm)));
-    })
-    .button("返回", () => {
-      safeClose(form);
-      system.run(() => returnForm?.());
-    });
+  form.label(snapshot).divider();
+
+  const rowButtons = [
+    {
+      label: "任务开关",
+      onClick: () => {
+        safeClose(form);
+        system.run(() => openSchedulerToggleForm(player, () => openSchedulerDetailForm(player, returnForm)));
+      },
+    },
+    {
+      label: "立即刷新",
+      onClick: () => {
+        snapshot.setData(buildDetailBody());
+      },
+    },
+    {
+      label: "返回",
+      onClick: () => {
+        safeClose(form);
+        system.run(() => returnForm?.());
+      },
+    },
+  ];
+
+  if (typeof form.multiButtonRow === "function") {
+    form.multiButtonRow(rowButtons);
+  } else {
+    for (const btn of rowButtons) {
+      form.button(btn.label, btn.onClick);
+    }
+  }
 
   const refreshRun = system.runInterval(() => {
     try {

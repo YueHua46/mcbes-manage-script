@@ -22,8 +22,11 @@ export { isServerNetAvailable, httpGet, type HttpGetResponse } from "./server-ne
 export { isServerAdminAvailable, subscribeAsyncPlayerJoin, type AsyncPlayerJoinHandler } from "./server-admin";
 
 export {
+  getDduiCapabilities,
   getLiveFormCapabilities,
   isLiveFormAvailable,
+  safeCloseDduiForm,
+  type DduiCapabilities,
   type LiveFormCapabilities,
   type CustomFormHandle,
   type ObservableHandle,
@@ -32,6 +35,18 @@ export {
 export { isRunCommandAvailable, runPlayerCommand, runDimensionCommand, type RunCommandResult } from "./run-command";
 
 export { subscribePreviewEvent, isPreviewEventAvailable } from "./preview-events";
+
+export {
+  isVirtualContainerSupported,
+  openManagedVirtualContainer,
+  openSharedVirtualContainer,
+  closeSharedVirtualContainer,
+  returnItemToPlayerOrDrop,
+  VirtualContainerCloseReason,
+  type ManagedVirtualContainerHandlers,
+  type OpenVirtualContainerOptions,
+  type SharedVirtualContainerOptions,
+} from "./virtual-container";
 
 export {
   getDebugUtilities,

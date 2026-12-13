@@ -20,15 +20,22 @@ const ITEM_MAX_PER_ENTITY = 256;
 const ENTITY_TYPE_ID = "pao:new_database";
 /** 存储实体固定坐标（与 tickingarea 圆心一致） */
 const DB_ANCHOR = { x: 8, y: 0, z: 8 };
-/** 常驻加载区：保证 anchor 区块进入 tick 后再 spawn / 访问 */
-const TICKING_AREA_CMD = `tickingarea add circle 8 0 8 4 "PaoDatabase" true`;
-/** tickingarea 生效后再等待的 tick 数 */
-const ANCHOR_LOAD_WAIT_TICKS = 25;
+/** 常驻加载区名称：使用原生 world.tickingAreaManager 替代 /tickingarea 指令 */
+const TICKING_AREA_ID = "PaoDatabase";
+const TICKING_AREA_FROM = { x: -24, y: 0, z: -24 };
+const TICKING_AREA_TO = { x: 40, y: 0, z: 40 };
+/** 锚点区块轮询最大次数（每 2 tick 查一次，最长约 6 秒） */
+const ANCHOR_CHUNK_MAX_POLLS = 60;
+/** 锚点区块可访问后额外等待的 tick 数，确保区块内存储实体已完整反序列化 */
+const ANCHOR_ENTITY_SETTLE_TICKS = 20;
 /** spawn 遇未加载区块时的最大重试次数 */
 const SPAWN_ANCHOR_MAX_ATTEMPTS = 45;
 const DB_ENTITY_TAG = "pao_item_database";
 const DB_NAME_TAG_PREFIX = "pao_db_name:";
 const DB_INDEX_TAG_PREFIX = "pao_db_index:";
+const SPAWN_TIME_TAG_PREFIX = "spawntime:";
+/** 合并并发锚点准备请求，避免多个 ItemDatabase 同时注册同一 ticking area */
+let anchorPrepInFlight: Promise<void> | undefined;
 // 记录已注册的数据库名称，防止重复
 const nameRegistered: string[] = [];
 const databaseInstances = new Set<ItemDatabase>();
@@ -88,18 +95,57 @@ function waitTicks(tickCount: number): Promise<void> {
   });
 }
 
+function isAnchorChunkLoaded(dimension: Dimension): boolean {
+  try {
+    return dimension.getBlock(DB_ANCHOR) !== undefined;
+  } catch {
+    return false;
+  }
+}
+
 /**
- * 注册常驻加载区并在几 tick 后再继续，避免 (DB_ANCHOR) 尚未加载/tick 就 spawn。
+ * 注册常驻加载区并等待锚点区块与存储实体就绪：
+ * 即使已有同名 PaoDatabase 常驻区，也不能 0 tick 直接返回，必须确认锚点区块可访问且实体反序列化完成，
+ * 避免进服瞬间误判实体缺失而重复刷出克隆存储实体。
  */
 async function prepareDatabaseAnchorRegion(
   dimension: Dimension = world.getDimension("minecraft:overworld")
 ): Promise<void> {
-  await new Promise<void>((resolve) => {
-    system.run(() => {
-      dimension.runCommand(TICKING_AREA_CMD);
-      void waitTicks(ANCHOR_LOAD_WAIT_TICKS).then(resolve);
-    });
-  });
+  if (anchorPrepInFlight) {
+    await anchorPrepInFlight;
+    return;
+  }
+
+  anchorPrepInFlight = (async () => {
+    try {
+      if (world.tickingAreaManager && typeof world.tickingAreaManager.createTickingArea === "function") {
+        if (!world.tickingAreaManager.hasTickingArea(TICKING_AREA_ID)) {
+          await world.tickingAreaManager.createTickingArea(TICKING_AREA_ID, {
+            dimension,
+            from: TICKING_AREA_FROM,
+            to: TICKING_AREA_TO,
+          });
+        }
+      }
+    } catch (error) {
+      SystemLog.warn(`[ItemDatabase] 原生 tickingAreaManager 注册失败，继续等待锚点区块加载: ${String(error)}`);
+    }
+
+    for (let attempt = 0; attempt < ANCHOR_CHUNK_MAX_POLLS; attempt++) {
+      if (isAnchorChunkLoaded(dimension)) {
+        break;
+      }
+      await waitTicks(2);
+    }
+
+    await waitTicks(ANCHOR_ENTITY_SETTLE_TICKS);
+  })();
+
+  try {
+    await anchorPrepInFlight;
+  } finally {
+    anchorPrepInFlight = undefined;
+  }
 }
 
 async function spawnEntityAtAnchorWithRetry(dimension: Dimension, attemptSpawn: () => Entity): Promise<Entity> {
@@ -135,6 +181,106 @@ function findIndexByValue<T extends Record<string, any>>(obj: T, value: any): st
     }
   }
   return undefined;
+}
+
+export interface DatabaseEntityOrderLike {
+  id: string;
+  getTags(): string[];
+  getDynamicProperty(identifier: string): unknown;
+}
+
+export function getPersistedEntityIndex(entity: DatabaseEntityOrderLike): number | undefined {
+  const dynamicIndex = entity.getDynamicProperty("paoDbIndex");
+  if (typeof dynamicIndex === "number" && Number.isInteger(dynamicIndex) && dynamicIndex >= 0) {
+    return dynamicIndex;
+  }
+
+  const tagIndex = entity
+    .getTags()
+    .find((tag) => tag.startsWith(DB_INDEX_TAG_PREFIX))
+    ?.slice(DB_INDEX_TAG_PREFIX.length);
+  if (tagIndex !== undefined) {
+    const parsed = Number.parseInt(tagIndex, 10);
+    if (Number.isInteger(parsed) && parsed >= 0) return parsed;
+  }
+
+  return undefined;
+}
+
+export function getEntitySpawnTime(entity: DatabaseEntityOrderLike): number {
+  const raw = entity
+    .getTags()
+    .find((tag) => tag.startsWith(SPAWN_TIME_TAG_PREFIX))
+    ?.slice(SPAWN_TIME_TAG_PREFIX.length);
+  if (raw === undefined) return Number.MAX_SAFE_INTEGER;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) ? parsed : Number.MAX_SAFE_INTEGER;
+}
+
+/**
+ * 稳定排序存储实体：
+ * 1. 优先按持久化的 paoDbIndex 升序（避免重建 0 号实体后因 spawntime 更新导致槽位错位）；
+ * 2. 相同 paoDbIndex 的重复克隆实体，保留最早生成的那个在主槽位，多余副本排到尾部等待隔离与清理；
+ * 3. 无 paoDbIndex 的历史实体按正确的 spawntime（slice(10)）升序。
+ */
+export function orderDatabaseEntities<T extends DatabaseEntityOrderLike>(entities: T[]): T[] {
+  const sorted = [...entities].sort((a, b) => {
+    const idxA = getPersistedEntityIndex(a);
+    const idxB = getPersistedEntityIndex(b);
+    if (idxA !== undefined && idxB !== undefined && idxA !== idxB) {
+      return idxA - idxB;
+    }
+    if (idxA !== undefined && idxB === undefined) return -1;
+    if (idxA === undefined && idxB !== undefined) return 1;
+
+    const timeA = getEntitySpawnTime(a);
+    const timeB = getEntitySpawnTime(b);
+    if (timeA !== timeB) return timeA - timeB;
+
+    return a.id.localeCompare(b.id);
+  });
+
+  const seenIndices = new Set<number>();
+  const primary: T[] = [];
+  const duplicates: T[] = [];
+
+  for (const entity of sorted) {
+    const persistedIndex = getPersistedEntityIndex(entity);
+    if (persistedIndex === undefined) {
+      primary.push(entity);
+      continue;
+    }
+    if (!seenIndices.has(persistedIndex)) {
+      seenIndices.add(persistedIndex);
+      primary.push(entity);
+    } else {
+      duplicates.push(entity);
+    }
+  }
+
+  return [...primary, ...duplicates];
+}
+
+export function formatSlotRanges(slots: number[]): string {
+  const uniqueSorted = [...new Set(slots)].sort((a, b) => a - b);
+  if (uniqueSorted.length === 0) return "";
+
+  const ranges: string[] = [];
+  let start = uniqueSorted[0];
+  let prev = uniqueSorted[0];
+
+  for (let i = 1; i < uniqueSorted.length; i++) {
+    const current = uniqueSorted[i];
+    if (current === prev + 1) {
+      prev = current;
+      continue;
+    }
+    ranges.push(start === prev ? `${start}` : `${start}~${prev}`);
+    start = current;
+    prev = current;
+  }
+  ranges.push(start === prev ? `${start}` : `${start}~${prev}`);
+  return ranges.join(", ");
 }
 
 function getEntityDbName(entity: Entity): string | undefined {
@@ -276,26 +422,14 @@ export default class ItemDatabase {
     const start = Date.now();
     const loadedTimes: number[] = [];
 
-    const ents = overworld
-      .getEntities()
-      .filter((e) => e.typeId === ENTITY_TYPE_ID && e.nameTag === `DB_${this.#name}`)
-      .sort((a, b) => {
-        const ta = Number(
-          a
-            .getTags()
-            .find((t) => t.startsWith("spawntime:"))
-            ?.slice(9) ?? 0
-        );
-        const tb = Number(
-          b
-            .getTags()
-            .find((t) => t.startsWith("spawntime:"))
-            ?.slice(9) ?? 0
-        );
-        return ta - tb;
-      });
+    const ents = orderDatabaseEntities(
+      overworld.getEntities().filter((e) => e.typeId === ENTITY_TYPE_ID && getEntityDbName(e) === this.#name)
+    );
 
     if (ents.length > 0) {
+      const quarantinedOrphanSlots: number[] = [];
+      const quarantinedMissingSlots: number[] = [];
+      let databaseDirty = false;
       let entityCount = 0;
       for (const ent of ents) {
         this.#bindDatabaseEntity(ent, entityCount);
@@ -310,8 +444,11 @@ export default class ItemDatabase {
             stored.itemSnapshot = serializeItemStack(it);
             this.#itemData[slot] = stored;
             this.#database.set(`slot_${slot}`, stored);
+            databaseDirty = true;
           } else if (it && !stored) {
-            this.#quarantineOrphanEntityItem(slot, it);
+            if (this.#quarantineOrphanEntityItem(slot, it, { deferSaveAndNotify: true })) {
+              quarantinedOrphanSlots.push(slot);
+            }
             inv?.setItem(i);
           } else if (!it && stored) {
             if (stored.itemSnapshot) {
@@ -321,15 +458,27 @@ export default class ItemDatabase {
                 stored.item = restored;
                 this.#itemData[slot] = stored;
                 this.#database.set(`slot_${slot}`, stored);
+                databaseDirty = true;
               } catch (error) {
-                this.#quarantineMissingIndexedItem(
-                  slot,
-                  stored,
-                  `slot index exists but item snapshot cannot be restored: ${String(error)}`
-                );
+                if (
+                  this.#quarantineMissingIndexedItem(
+                    slot,
+                    stored,
+                    `slot index exists but item snapshot cannot be restored: ${String(error)}`,
+                    { deferSaveAndNotify: true }
+                  )
+                ) {
+                  quarantinedMissingSlots.push(slot);
+                }
               }
             } else {
-              this.#quarantineMissingIndexedItem(slot, stored, "slot index exists but entity item is missing");
+              if (
+                this.#quarantineMissingIndexedItem(slot, stored, "slot index exists but entity item is missing", {
+                  deferSaveAndNotify: true,
+                })
+              ) {
+                quarantinedMissingSlots.push(slot);
+              }
             }
           } else {
             // empty slot
@@ -338,6 +487,37 @@ export default class ItemDatabase {
         }
         this.#entities.push(ent);
         entityCount++;
+      }
+
+      const trimmedTrailingCount = this.#trimEmptyTrailingEntities();
+      if (trimmedTrailingCount > 0) {
+        SystemLog.info(
+          `[ItemDatabase ${this.#name}] 已自动清理 ${trimmedTrailingCount} 个尾部冗余空存储实体（剩余 ${this.#entities.length} 个）`
+        );
+      }
+
+      if (databaseDirty || quarantinedOrphanSlots.length > 0 || quarantinedMissingSlots.length > 0) {
+        this.#database.save();
+      }
+
+      if (quarantinedOrphanSlots.length === 1) {
+        this.#notifyAdmins(
+          `§e物品数据库 ${this.#name} 已隔离无索引物品槽位 ${quarantinedOrphanSlots[0]}，数据库已自动恢复。`
+        );
+      } else if (quarantinedOrphanSlots.length > 1) {
+        this.#notifyAdmins(
+          `§e物品数据库 ${this.#name} 已隔离 ${quarantinedOrphanSlots.length} 个无索引物品槽位（${formatSlotRanges(quarantinedOrphanSlots)}），数据库已自动恢复。`
+        );
+      }
+
+      if (quarantinedMissingSlots.length === 1) {
+        this.#notifyAdmins(
+          `§e物品数据库 ${this.#name} 已隔离缺失物品槽位 ${quarantinedMissingSlots[0]}，商店已自动恢复。`
+        );
+      } else if (quarantinedMissingSlots.length > 1) {
+        this.#notifyAdmins(
+          `§e物品数据库 ${this.#name} 已隔离 ${quarantinedMissingSlots.length} 个缺失物品槽位（${formatSlotRanges(quarantinedMissingSlots)}），商店已自动恢复。`
+        );
       }
     } else if (this.#database.keys().some((key) => key.startsWith("slot_"))) {
       await this.#bootstrapStorageFromPersisted(overworld);
@@ -595,7 +775,7 @@ export default class ItemDatabase {
     this.#entities = [];
     overworld
       .getEntities()
-      .filter((e) => e.typeId === ENTITY_TYPE_ID && e.nameTag === `DB_${this.#name}`)
+      .filter((e) => e.typeId === ENTITY_TYPE_ID && getEntityDbName(e) === this.#name)
       .forEach((e) => {
         this.#markExpectedRemoval(e);
         e.remove();
@@ -622,8 +802,8 @@ export default class ItemDatabase {
     entity.addTag(DB_ENTITY_TAG);
     entity.addTag(`${DB_NAME_TAG_PREFIX}${this.#name}`);
     entity.addTag(`${DB_INDEX_TAG_PREFIX}${index}`);
-    if (!entity.getTags().some((tag) => tag.startsWith("spawntime:"))) {
-      entity.addTag(`spawntime:${Date.now()}`);
+    if (!entity.getTags().some((tag) => tag.startsWith(SPAWN_TIME_TAG_PREFIX))) {
+      entity.addTag(`${SPAWN_TIME_TAG_PREFIX}${Date.now()}`);
     }
     entity.setDynamicProperty("paoDbName", this.#name);
     entity.setDynamicProperty("paoDbIndex", index);
@@ -670,20 +850,27 @@ export default class ItemDatabase {
   }
 
   #getEntityIndex(entity: Entity): number {
-    const dynamicIndex = entity.getDynamicProperty("paoDbIndex");
-    if (typeof dynamicIndex === "number" && Number.isInteger(dynamicIndex) && dynamicIndex >= 0) {
-      return dynamicIndex;
-    }
-
-    const tagIndex = entity
-      .getTags()
-      .find((tag) => tag.startsWith(DB_INDEX_TAG_PREFIX))
-      ?.slice(DB_INDEX_TAG_PREFIX.length);
-    const parsed = Number.parseInt(tagIndex ?? "", 10);
-    if (Number.isInteger(parsed) && parsed >= 0) return parsed;
+    const persisted = getPersistedEntityIndex(entity);
+    if (persisted !== undefined) return persisted;
 
     const byId = this.#entities.findIndex((candidate) => candidate.id === entity.id);
     return byId >= 0 ? byId : 0;
+  }
+
+  #trimEmptyTrailingEntities(): number {
+    let removed = 0;
+    while (this.#entities.length > 1) {
+      const last = this.#entities[this.#entities.length - 1];
+      const inv = last?.getComponent("inventory")?.container;
+      if (!inv || inv.emptySlotsCount < ITEM_MAX_PER_ENTITY) {
+        break;
+      }
+      this.#entities.pop();
+      this.#markExpectedRemoval(last);
+      last.remove();
+      removed++;
+    }
+    return removed;
   }
 
   #syncSlotFromEntityItem(slot: number, item: ItemStack, stored?: SlotData): SlotData {
@@ -698,7 +885,7 @@ export default class ItemDatabase {
     return merged;
   }
 
-  #quarantineOrphanEntityItem(slot: number, item: ItemStack): void {
+  #quarantineOrphanEntityItem(slot: number, item: ItemStack, options: { deferSaveAndNotify?: boolean } = {}): boolean {
     try {
       const detectedAt = Date.now();
       const backupKey = `orphan_${slot}_${detectedAt}`;
@@ -708,17 +895,28 @@ export default class ItemDatabase {
         reason: "entity item exists but slot index is missing",
         itemSnapshot: serializeItemStack(item),
       });
-      this.#database.save();
+      if (!options.deferSaveAndNotify) {
+        this.#database.save();
+      }
       SystemLog.warn(
         `[ItemDatabase ${this.#name}] 槽位 ${slot} 有实体物品但缺少索引记录，已备份为 ${backupKey} 并清空实体槽位`
       );
-      this.#notifyAdmins(`§e物品数据库 ${this.#name} 已隔离无索引物品槽位 ${slot}，数据库已自动恢复。`);
+      if (!options.deferSaveAndNotify) {
+        this.#notifyAdmins(`§e物品数据库 ${this.#name} 已隔离无索引物品槽位 ${slot}，数据库已自动恢复。`);
+      }
+      return true;
     } catch (error) {
       this.#markUnhealthy(`槽位 ${slot} 有实体物品但缺少索引记录，且备份失败: ${String(error)}`);
+      return false;
     }
   }
 
-  #quarantineMissingIndexedItem(slot: number, stored: SlotData, reason: string): void {
+  #quarantineMissingIndexedItem(
+    slot: number,
+    stored: SlotData,
+    reason: string,
+    options: { deferSaveAndNotify?: boolean } = {}
+  ): boolean {
     try {
       const detectedAt = Date.now();
       const backupKey = `missing_${slot}_${detectedAt}`;
@@ -732,14 +930,20 @@ export default class ItemDatabase {
       });
       this.#database.delete(`slot_${slot}`);
       delete this.#itemData[slot];
-      this.#database.save();
+      if (!options.deferSaveAndNotify) {
+        this.#database.save();
+      }
 
       SystemLog.warn(
         `[ItemDatabase ${this.#name}] 槽位 ${slot} 有索引记录但实体物品缺失，已备份为 ${backupKey} 并删除坏索引，数据库已自动恢复`
       );
-      this.#notifyAdmins(`§e物品数据库 ${this.#name} 已隔离缺失物品槽位 ${slot}，商店已自动恢复。`);
+      if (!options.deferSaveAndNotify) {
+        this.#notifyAdmins(`§e物品数据库 ${this.#name} 已隔离缺失物品槽位 ${slot}，商店已自动恢复。`);
+      }
+      return true;
     } catch (error) {
       this.#markUnhealthy(`槽位 ${slot} 有索引记录但实体物品缺失，且自动隔离失败: ${String(error)}`);
+      return false;
     }
   }
 

@@ -3,8 +3,8 @@ import { counterGoal, hiddenChapter, hiddenPresetQuest, milestoneGoal } from "..
 
 export const hiddenChallengesChapter: QuestChapterDefinition = hiddenChapter({
   id: "hidden.challenges",
-  title: "没写在封面上的事",
-  description: "这些挑战会在后台静默追踪，完成前不剧透，也不会挤进核心主线完成度。",
+  title: "隐秘壮举",
+  description: "记录冒险旅途中鲜为人知的传奇壮举，完成前保持神秘，不计入主线进度。",
   order: 1,
   unlockRule: { type: "always" },
   questIds: [
@@ -19,9 +19,9 @@ export const hiddenChallengesChapter: QuestChapterDefinition = hiddenChapter({
 export const hiddenChallengeQuests: QuestDefinitionV2[] = [
   hiddenPresetQuest({
     id: "preset.hidden.warden",
-    title: "直面黑暗，还赢了",
-    description: "亲手击败一只监守者。这是一项隐藏挑战，成功击杀后才会揭晓，别让黑暗先发现你。",
-    completionMessage: "监守者倒下，黑暗第一次主动给你让了路。",
+    title: "深暗斩魔",
+    description: "直面深暗之域的恐怖守卫，亲手击败一只监守者。",
+    completionMessage: "幽暗深处的霸主终于倒下，唯有无畏者能见证此刻。",
     chapterId: "hidden.challenges",
     order: 1,
     rarity: "legendary",
@@ -37,9 +37,9 @@ export const hiddenChallengeQuests: QuestDefinitionV2[] = [
   }),
   hiddenPresetQuest({
     id: "preset.hidden.dragon_again",
-    title: "终末返场，龙也加班",
-    description: "亲手击败末影龙两次。只有真正完成的击杀才会计数，重复播放动画不算。",
-    completionMessage: "末影龙第二次落幕，终末世界确认你是来返场的。",
+    title: "再临终末",
+    description: "重塑末地水晶唤醒巨龙，累计两次亲手击败末影龙。",
+    completionMessage: "再度斩落末影龙，终末之巅已印刻你的传奇。",
     chapterId: "hidden.challenges",
     order: 2,
     rarity: "legendary",
@@ -58,9 +58,9 @@ export const hiddenChallengeQuests: QuestDefinitionV2[] = [
   }),
   hiddenPresetQuest({
     id: "preset.hidden.mace_smash",
-    title: "从天而降，落点很疼",
-    description: "使用重锤完成一次达到服务器配置阈值的高坠落攻击。普通重锤命中或自己摔伤都不能冒充完整挑战。",
-    completionMessage: "高坠重锤命中，地面和目标都收到了你的通知。",
+    title: "雷霆重击",
+    description: "手持重锤从高空俯冲而下，对目标完成一次极具威力的高坠猛击。",
+    completionMessage: "自天穹倾泻的雷霆一击，足以震撼大地。",
     chapterId: "hidden.challenges",
     order: 3,
     rarity: "epic",
@@ -73,9 +73,9 @@ export const hiddenChallengeQuests: QuestDefinitionV2[] = [
   }),
   hiddenPresetQuest({
     id: "preset.hidden.happy_ghast_party",
-    title: "恶魂公交，满载发车",
-    description: "让同一只快乐恶魂同时承载四名玩家。必须由乘客关系 Adapter 在同一时刻确认，轮流上车不能拼成合照。",
-    completionMessage: "快乐恶魂四人满载，天空派对正式发车。",
+    title: "云端同行",
+    description: "与伙伴一同乘上同一只快乐恶魂，达成四名玩家同时共乘遨游天际。",
+    completionMessage: "四人同乘快乐恶魂掠过云海，这趟旅程热闹非凡。",
     chapterId: "hidden.challenges",
     order: 4,
     rarity: "epic",
@@ -92,9 +92,9 @@ export const hiddenChallengeQuests: QuestDefinitionV2[] = [
   }),
   hiddenPresetQuest({
     id: "preset.hidden.elytra_distance",
-    title: "一万格后，风都认识你",
-    description: "从解锁任务以后累计使用鞘翅飞行一万格。步行、骑乘和解锁前的旧里程都不计入，只累计可靠滑翔距离。",
-    completionMessage: "鞘翅里程突破一万格，远方已经变成日常通勤。",
+    title: "万里巡空",
+    description: "装备鞘翅翱翔天际，累计滑翔飞行距离达到 10,000 格。",
+    completionMessage: "累计飞行跨越万里山河，整片天空皆是你的航道。",
     chapterId: "hidden.challenges",
     order: 5,
     rarity: "legendary",
@@ -115,8 +115,8 @@ export const hiddenChallengeQuests: QuestDefinitionV2[] = [
 export const hiddenChallengesPack: QuestPackDefinition = {
   id: "preset.hidden",
   version: 1,
-  title: "隐藏挑战，完成时再剧透",
-  description: "默认允许后台静默追踪；所有任务在完成前隐藏，且不计入核心主线完成度。",
+  title: "隐藏成就",
+  description: "静默记录高难与稀有壮举，达成时自动揭晓，不计入主线完成度。",
   category: "hidden",
   defaultEnabled: true,
   releaseState: "active",

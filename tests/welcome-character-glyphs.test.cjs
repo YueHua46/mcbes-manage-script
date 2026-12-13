@@ -21,8 +21,8 @@ test("all sixteen fake-player characters map to the first row of glyph_E8", () =
     Array.from({ length: 16 }, (_, index) => `E80${index.toString(16).toUpperCase()}`)
   );
   assert.match(joinEvent, /Math\.random\(\) \* welcomeCharacterGlyphs\.length/);
-  assert.match(joinEvent, /titleraw @s subtitle[\s\S]*setTitle\(\{ text: " " \}\)/);
-  assert.match(joinEvent, /\$\{welcomeCharacter\}\\\\n\\\\n\\\\n\\\\n\$\{left\}/);
+  assert.match(joinEvent, /onScreenDisplay\.setTitle\(\s*\{ text: " " \}[\s\S]*subtitle:/);
+  assert.match(joinEvent, /\$\{welcomeCharacter\}\\n\\n\\n\\n\$\{left\}/);
   assert.equal(hudScreen["hud_title_text/subtitle_frame/subtitle"].line_padding, -2);
 
   assert.equal(atlas.toString("ascii", 1, 4), "PNG");

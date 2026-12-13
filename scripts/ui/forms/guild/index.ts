@@ -9,6 +9,7 @@ import { CreeperActionFormData as ActionFormData } from "../../creeper-action-fo
 import { color } from "../../../shared/utils/color";
 import { getOnlineRealPlayers } from "../../../shared/utils/online-players";
 import guildService from "../../../features/guild/services/guild-service";
+import guildVault from "../../../features/guild/services/guild-vault";
 import type { GuildRole, IGuild } from "../../../features/guild/models/guild.model";
 import economic from "../../../features/economic/services/economic";
 import setting from "../../../features/system/services/setting";
@@ -1093,6 +1094,18 @@ async function openGuildMyGuildMenu(player: Player): Promise<void> {
   } else {
     form.button("公会信息与公告", "textures/icons/duyuru");
     actions.push(() => openGuildInfoForm(player));
+    if (guildVault.isSupported()) {
+      form.button("公会共享仓库（实时箱子）", "textures/icons/quest_chest");
+      actions.push(() => {
+        guildVault.openVaultForMember(player, guild, () => {
+          openDialogForm(
+            player,
+            { title: "暂不可用", desc: color.yellow("当前环境不支持原生虚拟容器，无法打开公会共享仓库。") },
+            () => void openGuildMyGuildMenu(player)
+          );
+        });
+      });
+    }
     form.button("成员列表", "textures/icons/faces");
     actions.push(() => {
       openGuildMemberListForm(player);

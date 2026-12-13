@@ -3,8 +3,8 @@ import { inventoryGoal, milestoneGoal, worldChapter, worldPresetQuest } from "..
 
 export const worldPaleGardenChapter: QuestChapterDefinition = worldChapter({
   id: "world.pale_garden",
-  title: "花园很白，眼神很多",
-  description: "苍白橡木、嘎枝和树脂共同组成一片不太欢迎夜间访客的森林，进去以后别忘了回头看。",
+  title: "苍白之园",
+  description: "步入静谧诡谲的灰白林地，采集苍白橡木与树脂，在夜色中直面潜行的嘎枝。",
   order: 8,
   unlockRule: { type: "always" },
   questIds: [
@@ -19,9 +19,9 @@ export const worldPaleGardenChapter: QuestChapterDefinition = worldChapter({
 export const worldPaleGardenQuests: QuestDefinitionV2[] = [
   worldPresetQuest({
     id: "preset.world.pale_garden.enter",
-    title: "颜色退场，花园登场",
-    description: "亲自进入苍白之园生物群系。系统必须确认当前位置，远远看见灰白树冠不能算到此一游。",
-    completionMessage: "苍白之园已抵达，周围颜色集体请假。",
+    title: "步入苍白",
+    description: "穿越寻常林海，亲自踏入色彩褪去的苍白之园生物群系。",
+    completionMessage: "雾色沉沉，你已步入静谧而神秘的苍白之园。",
     chapterId: "world.pale_garden",
     order: 1,
     rarity: "rare",
@@ -39,9 +39,9 @@ export const worldPaleGardenQuests: QuestDefinitionV2[] = [
   }),
   worldPresetQuest({
     id: "preset.world.pale_garden.pale_oak",
-    title: "原木很白，装修很冷",
-    description: "让背包里出现至少一块苍白橡木原木。它的色调像开了低饱和滤镜，建筑风格可以直接进入冷淡模式。",
-    completionMessage: "苍白橡木入库，建筑配色少了一大截饱和度。",
+    title: "苍白原木",
+    description: "采伐并获得至少一块苍白橡木原木，为建筑带来素雅清冷的木质色调。",
+    completionMessage: "采集到独特的苍白橡木，又添一种别致建材。",
     chapterId: "world.pale_garden",
     order: 2,
     rarity: "common",
@@ -53,9 +53,9 @@ export const worldPaleGardenQuests: QuestDefinitionV2[] = [
   }),
   worldPresetQuest({
     id: "preset.world.pale_garden.creaking",
-    title: "你一回头，它就守规矩",
-    description: "在苍白之园与嘎枝产生一次有效接触或战斗。必须由专用遭遇证据确认，远处看到轮廓不算正式认识。",
-    completionMessage: "嘎枝遭遇已记录，背后那道视线有了名字。",
+    title: "凝视暗影",
+    description: "在夜幕下的苍白之园直面潜伏的嘎枝，完成一次正面遭遇或交锋。",
+    completionMessage: "在林间暗影中与嘎枝正面交锋，切记不要移开视线。",
     chapterId: "world.pale_garden",
     order: 3,
     rarity: "rare",
@@ -68,9 +68,9 @@ export const worldPaleGardenQuests: QuestDefinitionV2[] = [
   }),
   worldPresetQuest({
     id: "preset.world.pale_garden.heart",
-    title: "森林的心，硬得像木头",
-    description: "让背包里出现一个嘎枝之心。它把嘎枝和森林连在一起，拆下来之后终于肯安静接受研究。",
-    completionMessage: "嘎枝之心到手，森林里的控制中心已离线。",
+    title: "林木之心",
+    description: "顺着光芒线索找到树干深处，获取并拥有一个嘎枝之心。",
+    completionMessage: "藏于树干深处的嘎枝之心，如今已归你掌控。",
     chapterId: "world.pale_garden",
     order: 4,
     rarity: "epic",
@@ -82,9 +82,9 @@ export const worldPaleGardenQuests: QuestDefinitionV2[] = [
   }),
   worldPresetQuest({
     id: "preset.world.pale_garden.resin",
-    title: "树脂一结，砖块有着落",
-    description: "让背包里出现至少一种核心树脂物品，包括树脂团或树脂块。只有正式集合成员会匹配，染色赝品不算。",
-    completionMessage: "树脂收藏到账，苍白森林留下了暖色纪念。",
+    title: "林间树脂",
+    description: "收集并拥有树脂团或树脂块，为苍白林地之行带回炽橙色的独特建材。",
+    completionMessage: "色泽温润的树脂收入行囊，可进一步烧制为树脂砖。",
     chapterId: "world.pale_garden",
     order: 5,
     rarity: "rare",

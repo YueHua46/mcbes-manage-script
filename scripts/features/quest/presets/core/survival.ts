@@ -4,9 +4,9 @@ import { corePresetQuest, inventoryGoal } from "../builders";
 export const coreSurvivalAdditionalQuests: QuestDefinitionV2[] = [
   corePresetQuest({
     id: "preset.core.survival.torches",
-    title: "矿洞可以黑，人不能瞎",
-    description: "让背包里同时有至少 8 根火把。下矿不带照明，属于主动给苦力怕创造就业机会。",
-    completionMessage: "灯一亮，矿洞里的心跳终于慢了点。",
+    title: "点亮前路",
+    description: "在背包中同时准备至少 8 根火把，照亮幽暗的洞穴与营地。",
+    completionMessage: "火光亮起，黑暗不再令人畏惧。",
     chapterId: "core.survival",
     order: 3.5,
     rarity: "common",
@@ -18,9 +18,9 @@ export const coreSurvivalAdditionalQuests: QuestDefinitionV2[] = [
   }),
   corePresetQuest({
     id: "preset.core.survival.bed",
-    title: "今晚拒绝露天席",
-    description: "让背包里出现任意颜色的床。颜色可以随缘，能跳过怪物团建的夜晚才是重点。",
-    completionMessage: "床位已落实，今晚不用和僵尸抢月光。",
+    title: "安身之所",
+    description: "制作并拥有一张任意颜色的床，安稳度过漫长黑夜并设置重生点。",
+    completionMessage: "拥有了安稳落脚之处，夜幕降临也不必慌张。",
     chapterId: "core.survival",
     order: 6,
     rarity: "common",
@@ -32,9 +32,9 @@ export const coreSurvivalAdditionalQuests: QuestDefinitionV2[] = [
   }),
   corePresetQuest({
     id: "preset.core.survival.shield",
-    title: "正面硬刚，也得带门板",
-    description: "准备一面盾牌并放在背包中。勇敢不是拿脸接箭，及时举盾才叫专业。",
-    completionMessage: "盾牌到位，骷髅的箭从此只配听个响。",
+    title: "坚盾护身",
+    description: "制作并携带一面盾牌，从容格挡突如其来的箭矢与近战攻击。",
+    completionMessage: "举起坚盾，正面对敌更有底气。",
     chapterId: "core.survival",
     order: 7,
     rarity: "common",

@@ -23,6 +23,22 @@ function getTpsColor(tps: number): string {
   return "§c";
 }
 
+function getPingColor(ping: number): string {
+  if (ping < 80) return "§a";
+  if (ping < 160) return "§e";
+  return "§c";
+}
+
+function readPlayerPingMs(player: { getPing?: () => number }): number | undefined {
+  try {
+    if (typeof player.getPing !== "function") return undefined;
+    const ping = Math.round(player.getPing());
+    return Number.isFinite(ping) && ping >= 0 ? ping : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 system.runInterval(() => {
   const players = getOnlineRealPlayers();
   if (players.length === 0) return;
@@ -40,6 +56,10 @@ system.runInterval(() => {
         `§r${glyphMap.clock} §7TPS ${getTpsColor(tps)}${tpsText}`,
         `§r${glyphMap.friends} §7在线 §a${players.length}`,
       ];
+      const pingMs = readPlayerPingMs(player);
+      if (pingMs !== undefined) {
+        segments.push(`§r§7延迟 ${getPingColor(pingMs)}${pingMs}ms`);
+      }
       if (economyEnabled) {
         const gold = economic.getWallet(player.name).gold;
         segments.unshift(`§r${glyphMap.coins} §7金币 §6${formatGold(gold)}`);

@@ -262,6 +262,20 @@ export function createDefaultQuestSelectorRegistry(): QuestSelectorRegistry {
     ["selector.item.poplar_log", ["minecraft:poplar_log"]],
     ["selector.item.shelf_mushroom", ["minecraft:shelf_mushroom"]],
     ["selector.item.red_shrub", ["minecraft:red_shrub"]],
+    ["selector.item.brittle_ice", ["minecraft:brittle_ice"]],
+    ["selector.item.ice_crystal", ["minecraft:ice_crystal"]],
+    ["selector.item.icicle", ["minecraft:icicle"]],
+    ["selector.item.music_disc_flurry", ["minecraft:music_disc_flurry"]],
+    [
+      "selector.item.deep_freeze_masonry",
+      [
+        "minecraft:packed_ice_bricks",
+        "minecraft:snow_bricks",
+        "minecraft:polished_calcite",
+        "minecraft:polished_calcite_bricks",
+        "minecraft:calcite_pillar",
+      ],
+    ],
   ];
   for (const [id, itemIds] of itemSelectors) registry.register({ id, kind: "item_ids", itemIds });
 

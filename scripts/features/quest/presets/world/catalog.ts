@@ -22,8 +22,8 @@ export const worldPresetChapters: QuestChapterDefinition[] = [
 export const worldPresetPack: QuestPackDefinition = {
   id: "preset.world",
   version: 1,
-  title: "主线之外，世界很忙",
-  description: "村庄、海洋、古城与试炼密室各有自己的麻烦；按兴趣开启章节，冒险不必排成一条直线。",
+  title: "世界探索",
+  description: "涵盖村庄、海洋、考古、深暗之域、试炼密室、农牧与红石等多元支线，自由开启你的探索之旅。",
   category: "world",
   defaultEnabled: false,
   releaseState: "active",

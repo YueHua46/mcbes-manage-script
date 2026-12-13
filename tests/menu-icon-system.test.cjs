@@ -258,7 +258,7 @@ test("ambiguous submenu actions use distinct semantic icon artwork", () => {
     ["ui/forms/item-watch/index.ts", "重新筛选", "filter_refresh"],
     ["ui/forms/player/fake-player.ts", "寻路到坐标", "program_path_target"],
     ["ui/forms/player/fake-player.ts", "切换手持快捷栏", "program_hotbar"],
-    ["ui/forms/player/index.ts", "form.button(name", "name_color"],
+    ["ui/forms/player/index.ts", "设置名字与聊天颜色", "name_color"],
     ["ui/forms/system/anti-dupe-settings.ts", "form.button(`${n}`", "whitelist_remove"],
     ["ui/forms/system/player-inventory-admin.ts", "取走潜影盒", "shulker_take"],
     ["ui/forms/system/player-inventory-admin.ts", "复制一份潜影盒", "shulker_copy"],

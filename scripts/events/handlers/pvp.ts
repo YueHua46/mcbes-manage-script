@@ -2,7 +2,7 @@
  * PVP事件处理器
  */
 
-import { world, system, Player, EntityDamageCause } from "@minecraft/server";
+import { world, system, Entity, Player, EntityDamageCause } from "@minecraft/server";
 import { eventRegistry } from "../registry";
 import pvpManager from "../../features/pvp/services/pvp-manager";
 import effectManager from "../../features/pvp/services/effect-manager";
@@ -16,6 +16,7 @@ import { useNotify } from "../../shared/hooks";
 import { BRANDING } from "../../core/constants";
 import { isFakePlayer } from "../../features/fake-player/services/fake-player";
 import { getOnlineRealPlayerByName, getOnlineRealPlayers } from "../../shared/utils/online-players";
+import { subscribePreviewEvent } from "../../features/platform/sapi-capabilities";
 
 // 用于跟踪玩家的战斗状态（用于触发进入战斗特效）
 const playerCombatStatus = new Map<string, boolean>();
@@ -97,6 +98,40 @@ function checkPvpWithReason(attacker: Player, victim: Player): { canPvp: boolean
  * 注册PVP事件处理器
  */
 export function registerPvpEvents(): void {
+  // ==================== PVP 前置攻击拦截（支持时在伤害/击退/火焰附加生效前阻止） ====================
+  subscribePreviewEvent<{
+    cancel: boolean;
+    player?: Player;
+    target?: Entity;
+  }>("playerItemAttackEntity", (event) => {
+    const attacker = event.player;
+    const target = event.target;
+    if (!attacker || !target || target.typeId !== "minecraft:player") return;
+
+    const victim = target as Player;
+    if (isFakePlayer(victim)) return;
+    if (isFakePlayer(attacker) || attacker.id === victim.id) {
+      event.cancel = true;
+      return;
+    }
+
+    const config = pvpManager.getConfig();
+    if (config.mode === "vanilla") return;
+
+    const canPvpResult = checkPvpWithReason(attacker, victim);
+    if (!canPvpResult.canPvp) {
+      event.cancel = true;
+      const attackerName = attacker.name;
+      const reason = canPvpResult.reason;
+      system.run(() => {
+        const p = world.getAllPlayers().find((pl) => pl.name === attackerName);
+        if (p && reason) {
+          p.sendMessage(reason);
+        }
+      });
+    }
+  });
+
   // ==================== PVP伤害处理 ====================
 
   /**

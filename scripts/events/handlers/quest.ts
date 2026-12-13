@@ -179,6 +179,7 @@ export function resolveQuestMountEvents(
     : ["player.ride"];
 }
 const biomeSamples = new Map<string, string>();
+const structureSamples = new Map<string, Set<string>>();
 
 interface PendingEntityInteraction {
   capturedAtTick: number;
@@ -756,6 +757,51 @@ function startQuestEventRuntime(): void {
     questSnapshotRuntime.markAll(event.player, "player_join");
   });
 
+  // 1.26.60+ 原生配方合成事件（精准监听亲手合成，不靠背包增量反推）
+  if (world.afterEvents.playerCraftRecipe) {
+    subscribeQuestEvent(world.afterEvents.playerCraftRecipe, (event) => {
+      if (!isQuestSystemEnabled()) return;
+      if (!isRealPlayerEntity(event.player)) return;
+      const crafted = event.itemStack;
+      if (!crafted?.typeId) return;
+      notifyQuestChanges(
+        event.player,
+        questPlayerService.recordEvent(
+          event.player,
+          "item.craft",
+          {
+            item: crafted.typeId,
+            amount: crafted.amount,
+            ...(event.block ? { block: event.block.typeId } : {}),
+            dimension: normalizedDimensionId(event.player.dimension.id),
+          },
+          { source: "world.afterEvents.playerCraftRecipe" }
+        )
+      );
+    });
+  }
+
+  // 1.26.x 原生生物驯服事件（补充直接证据）
+  if (world.afterEvents.entityTamed) {
+    subscribeQuestEvent(world.afterEvents.entityTamed, (event) => {
+      if (!isQuestSystemEnabled()) return;
+      const tamer = event.tamingEntity;
+      if (!tamer || tamer.typeId !== "minecraft:player" || !isRealPlayerEntity(tamer)) return;
+      notifyQuestChanges(
+        tamer as Player,
+        questPlayerService.recordEvent(
+          tamer as Player,
+          "entity.tame",
+          {
+            entity: event.entity.typeId,
+            dimension: normalizedDimensionId(tamer.dimension.id),
+          },
+          { source: "world.afterEvents.entityTamed" }
+        )
+      );
+    });
+  }
+
   subscribeQuestEvent(world.afterEvents.playerDimensionChange, (event) => {
     if (!isRealPlayerEntity(event.player)) return;
     const dimension = normalizedDimensionId(event.toDimension.id);
@@ -820,35 +866,80 @@ function startQuestEventRuntime(): void {
       run: () => {
         if (!isQuestSystemEnabled()) {
           biomeSamples.clear();
+          structureSamples.clear();
           return;
         }
         const onlineIds = new Set<string>();
         for (const player of getOnlineRealPlayers()) {
           onlineIds.add(player.id);
+          const dimensionName = normalizedDimensionId(player.dimension.id);
           try {
             const biomeId = player.dimension.getBiome(player.location).id;
-            if (!resolveBiomeTransition(biomeSamples.get(player.id), biomeId)) continue;
-            biomeSamples.set(player.id, biomeId);
-            const biomeCategory = resolveBiomeCategory(biomeId);
-            notifyQuestChanges(
-              player,
-              questPlayerService.recordEvent(
+            if (resolveBiomeTransition(biomeSamples.get(player.id), biomeId)) {
+              biomeSamples.set(player.id, biomeId);
+              const biomeCategory = resolveBiomeCategory(biomeId);
+              notifyQuestChanges(
                 player,
-                "player.biome_enter",
-                {
-                  biome: biomeId,
-                  ...(biomeCategory ? { biomeCategory } : {}),
-                  dimension: normalizedDimensionId(player.dimension.id),
-                },
-                { source: "taskScheduler.quest.biomeTransitions" }
-              )
-            );
+                questPlayerService.recordEvent(
+                  player,
+                  "player.biome_enter",
+                  {
+                    biome: biomeId,
+                    ...(biomeCategory ? { biomeCategory } : {}),
+                    dimension: dimensionName,
+                  },
+                  { source: "taskScheduler.quest.biomeTransitions" }
+                )
+              );
+            }
           } catch {
             // getBiome can fail around unloaded chunks or invalidated players; do not infer a biome.
+          }
+
+          // 利用 Dimension.getGeneratedStructures 精准检测玩家进入原版生成结构（如废弃营地等）
+          try {
+            const getStructures = (
+              player.dimension as unknown as {
+                getGeneratedStructures?: (loc: { x: number; y: number; z: number }) => string[];
+              }
+            ).getGeneratedStructures;
+            if (typeof getStructures === "function") {
+              const rawStructures = getStructures.call(player.dimension, player.location);
+              const current = new Set<string>();
+              for (const raw of rawStructures) {
+                if (!raw) continue;
+                current.add(raw);
+                if (raw.startsWith("minecraft:abandoned_camp_")) {
+                  current.add("minecraft:abandoned_camp");
+                }
+              }
+              const previous = structureSamples.get(player.id);
+              for (const structureId of current) {
+                if (previous?.has(structureId)) continue;
+                notifyQuestChanges(
+                  player,
+                  questPlayerService.recordEvent(
+                    player,
+                    "structure.enter",
+                    {
+                      structure: structureId,
+                      dimension: dimensionName,
+                    },
+                    { source: "taskScheduler.quest.biomeTransitions.getGeneratedStructures" }
+                  )
+                );
+              }
+              structureSamples.set(player.id, current);
+            }
+          } catch {
+            // getGeneratedStructures may throw near unloaded chunks or unsupported runtimes.
           }
         }
         for (const playerId of biomeSamples.keys()) {
           if (!onlineIds.has(playerId)) biomeSamples.delete(playerId);
+        }
+        for (const playerId of structureSamples.keys()) {
+          if (!onlineIds.has(playerId)) structureSamples.delete(playerId);
         }
       },
     })

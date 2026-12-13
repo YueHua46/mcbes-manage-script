@@ -10,8 +10,8 @@ import {
 
 export const coreApexChapter: QuestChapterDefinition = coreChapter({
   id: "core.apex",
-  title: "世界很大，光柱要更高",
-  description: "凋零、下界之星和满级信标组成终局支线。它不拦着你去别处，但会认真检验家底。",
+  title: "巅峰试炼",
+  description: "迎战毁灭性的凋零，夺取下界之星并筑起满级信标，在世界留下永恒光柱。",
   order: 8,
   unlockRule: ALWAYS_AVAILABLE,
   questIds: [
@@ -26,9 +26,9 @@ export const coreApexChapter: QuestChapterDefinition = coreChapter({
 export const coreApexQuests: QuestDefinitionV2[] = [
   corePresetQuest({
     id: "preset.core.apex.wither_skulls",
-    title: "三个脑袋，一个大麻烦",
-    description: "让背包里同时拥有 3 个凋零骷髅头。爆率很有自己的节奏，第三颗出现时请允许自己欢呼一下。",
-    completionMessage: "三颗头颅集齐，凋零已经收到加班通知。",
+    title: "凋零之兆",
+    description: "收集并同时拥有 3 个凋零骷髅头，集齐召唤凋零所需的仪式核心。",
+    completionMessage: "三颗漆黑头颅集结，终局决战已箭在弦上。",
     chapterId: "core.apex",
     order: 1,
     rarity: "epic",
@@ -47,9 +47,9 @@ export const coreApexQuests: QuestDefinitionV2[] = [
   }),
   corePresetQuest({
     id: "preset.core.apex.kill_wither",
-    title: "三头老板，集体下线",
-    description: "参与战斗并击败一只凋零。召唤地点请慎重选择，村庄不是免费的 Boss 竞技场。",
-    completionMessage: "凋零被终结，下界之星终于恢复安静。",
+    title: "凋零陨落",
+    description: "召唤并击败强大的凋零，在硝烟与爆炸中夺取胜利。",
+    completionMessage: "强敌伏诛，阴霾散去，世界重归宁静。",
     chapterId: "core.apex",
     order: 2,
     rarity: "legendary",
@@ -66,9 +66,9 @@ export const coreApexQuests: QuestDefinitionV2[] = [
   }),
   corePresetQuest({
     id: "preset.core.apex.nether_star",
-    title: "星星到手，刚才没白炸",
-    description: "让背包里出现至少一颗下界之星。它是那场爆炸大战留下的硬核纪念品，也是信标唯一认可的核心。",
-    completionMessage: "下界之星已收好，下一道光该冲上云层了。",
+    title: "下界之星",
+    description: "取得并拥有至少一颗下界之星，这是战胜凋零后最耀眼的战利品。",
+    completionMessage: "星辉在掌中闪耀，它正是构筑信标的唯一核心。",
     chapterId: "core.apex",
     order: 3,
     rarity: "epic",
@@ -80,9 +80,9 @@ export const coreApexQuests: QuestDefinitionV2[] = [
   }),
   corePresetQuest({
     id: "preset.core.apex.beacon",
-    title: "家里终于有了远光灯",
-    description: "获得下界之星后，让背包里出现一座信标。现在只是灯具到货，想让光柱上天还得继续交矿物税。",
-    completionMessage: "信标到手，基地坐标准备写进天空。",
+    title: "筑起信标",
+    description: "以下界之星为核心合成并拥有一座信标，准备点亮照耀领地的光柱。",
+    completionMessage: "信标已锻造完毕，静待在矿物金字塔之巅点亮。",
     chapterId: "core.apex",
     order: 4,
     rarity: "epic",
@@ -95,9 +95,9 @@ export const coreApexQuests: QuestDefinitionV2[] = [
   }),
   corePresetQuest({
     id: "preset.core.apex.full_beacon",
-    title: "矿物税交满，光柱通天",
-    description: "在玩家附近可靠检测到一座由完整四层金字塔激活的满级信标。只把信标放在地上发呆不算世界巅峰。",
-    completionMessage: "满级信标点亮，这片世界终于有了你的坐标。",
+    title: "通天光柱",
+    description: "搭建完整的四层矿物金字塔并激活一座满级信标，让耀眼光束直入云霄。",
+    completionMessage: "满级信标璀璨升空，成为这片土地最醒目的丰碑。",
     chapterId: "core.apex",
     order: 5,
     rarity: "legendary",

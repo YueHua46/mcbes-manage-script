@@ -41,7 +41,7 @@ test("player join handler selects a concrete welcome sound id", () => {
   assert.match(source, /WELCOME_SOUNDS\[index\]/);
   assert.match(source, /player\.playSound\(sound\.id, \{ volume: 1, pitch: 1 \}\)/);
   assert.ok(
-    source.indexOf("playRandomWelcomeSound(player);") < source.indexOf('player.onScreenDisplay.setTitle({ text: " " });'),
+    source.indexOf("playRandomWelcomeSound(player);") < source.indexOf("player.onScreenDisplay.setTitle("),
     "welcome sound must be requested before the title becomes visible"
   );
   assert.doesNotMatch(source, /player\.playMusic\(sound\.id/, "welcome audio must not replace dimension music");

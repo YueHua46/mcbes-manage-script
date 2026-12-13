@@ -3,8 +3,8 @@ import { coreChapter, corePresetQuest, counterGoal, inventoryGoal, milestoneGoal
 
 export const coreEyeChapter: QuestChapterDefinition = coreChapter({
   id: "core.eye",
-  title: "眼睛会碎，方向不会",
-  description: "珍珠和烈焰粉准备就绪后，跟着末影之眼一路追到主世界最深处的那扇门。",
+  title: "寻访要塞",
+  description: "集齐末影珍珠与烈焰粉，追随末影之眼的指引，寻找隐匿于地底深处的远古要塞。",
   order: 5,
   unlockRule: { type: "quest", questId: "preset.core.nether.blaze_rods", status: "completed" },
   questIds: [
@@ -19,9 +19,9 @@ export const coreEyeChapter: QuestChapterDefinition = coreChapter({
 export const coreEyeQuests: QuestDefinitionV2[] = [
   corePresetQuest({
     id: "preset.core.eye.ender_pearls",
-    title: "珍珠不会自己排队",
-    description: "章节开放后累计获得 12 颗末影珍珠。末影人眼神不太友善，但通往末地的路线确实得靠它们。",
-    completionMessage: "末影珍珠数量达标，寻路材料完成一半。",
+    title: "末影之珠",
+    description: "章节开启后累计获得 12 颗末影珍珠，为合成末影之眼准备关键材料。",
+    completionMessage: "末影珍珠已集齐，寻找末地之路迈出关键一步。",
     chapterId: "core.eye",
     order: 1,
     rarity: "rare",
@@ -39,9 +39,9 @@ export const coreEyeQuests: QuestDefinitionV2[] = [
   }),
   corePresetQuest({
     id: "preset.core.eye.blaze_powder",
-    title: "烈焰棒，先磨它十二份",
-    description: "让背包里同时拥有至少 12 份烈焰粉。别急着全拿去烧酿造台，末影之眼也等着这份火力。",
-    completionMessage: "烈焰粉备齐，末影珍珠马上可以睁眼。",
+    title: "烈焰之尘",
+    description: "在背包中同时准备至少 12 份烈焰粉，用来唤醒末影珍珠的指引之力。",
+    completionMessage: "炽热的烈焰粉已经就绪。",
     chapterId: "core.eye",
     order: 2,
     rarity: "common",
@@ -53,9 +53,9 @@ export const coreEyeQuests: QuestDefinitionV2[] = [
   }),
   corePresetQuest({
     id: "preset.core.eye.eyes",
-    title: "十二只眼，都盯着远方",
-    description: "让背包里同时拥有至少 12 颗末影之眼。多准备几颗，路上摔碎一颗时才不至于原地沉默。",
-    completionMessage: "末影之眼集结完毕，远古要塞开始心虚。",
+    title: "寻路之眼",
+    description: "合成并同时携带至少 12 颗末影之眼，投掷它即可指引要塞所在方向。",
+    completionMessage: "末影之眼在掌中微光闪烁，通往要塞的方向即将揭晓。",
     chapterId: "core.eye",
     order: 3,
     rarity: "rare",
@@ -67,9 +67,9 @@ export const coreEyeQuests: QuestDefinitionV2[] = [
   }),
   corePresetQuest({
     id: "preset.core.eye.stronghold",
-    title: "石砖深处，门在等你",
-    description: "亲自进入一座远古要塞。只有经过验证的结构识别才会完成；拿到要塞战利品不能代替到场。",
-    completionMessage: "远古要塞已确认，末地传送门就在附近。",
+    title: "远古要塞",
+    description: "追随末影之眼的指引，深入地下并亲自踏入一座远古要塞。",
+    completionMessage: "尘封已久的远古石砖映入眼帘，末地传送门近在咫尺。",
     chapterId: "core.eye",
     order: 4,
     rarity: "epic",
@@ -86,9 +86,9 @@ export const coreEyeQuests: QuestDefinitionV2[] = [
   }),
   corePresetQuest({
     id: "preset.core.eye.enter_end",
-    title: "门后不是旅游景点",
-    description: "亲自穿过传送门进入末地一次。确认装备、食物和退路之后再跳，因为黑曜石平台不提供返程说明书。",
-    completionMessage: "末地抵达，虚空与巨龙同时向你开放。",
+    title: "终末之门",
+    description: "激活要塞中的末地传送门并纵身跃入，首次踏足无垠虚空中的末地。",
+    completionMessage: "跨越终末之门，虚空与巨龙已在前方等待。",
     chapterId: "core.eye",
     order: 5,
     rarity: "epic",

@@ -160,7 +160,8 @@ class QuestNotificationService {
 
   private playSound(player: Player, rarity: QuestRarity, kind: QuestFeedbackKind): void {
     try {
-      player.playSound(getQuestFeedbackSound(rarity, kind), { volume: kind === "progress" ? 0.36 : 0.58, pitch: 1 });
+      const volume = kind === "progress" ? 0.45 : kind === "accept" ? 0.72 : 0.82;
+      player.playSound(getQuestFeedbackSound(rarity, kind), { volume, pitch: 1 });
     } catch (error) {
       console.warn(`[QuestNotification] sound failed for ${player.name}: ${String(error)}`);
     }

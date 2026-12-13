@@ -3,8 +3,8 @@ import { inventoryGoal, milestoneGoal, snapshotGoal, worldChapter, worldPresetQu
 
 export const worldDeepdarkChapter: QuestChapterDefinition = worldChapter({
   id: "world.deepdark",
-  title: "安静点，地底在听",
-  description: "幽匿、古城和监守者共享同一片黑暗。这里最重要的生存技巧，有时就是别制造下一声。",
+  title: "深暗之域",
+  description: "潜入地底幽匿蔓延的沉寂之地，探索远古城市，在无声暗影中搜寻失落珍宝。",
   order: 4,
   unlockRule: { type: "always" },
   questIds: [
@@ -20,9 +20,9 @@ export const worldDeepdarkChapter: QuestChapterDefinition = worldChapter({
 export const worldDeepdarkQuests: QuestDefinitionV2[] = [
   worldPresetQuest({
     id: "preset.world.deepdark.sculk",
-    title: "这块地板，像在呼吸",
-    description: "让背包里出现至少一个幽匿块。它安静时像普通装饰，一旦附近有动静，整片地底都会开始交换情报。",
-    completionMessage: "幽匿块已收下，黑暗的触感有了实体。",
+    title: "幽匿初现",
+    description: "深入地底采集并拥有至少一块幽匿块，触碰蔓延于黑暗中的异样生态。",
+    completionMessage: "幽匿在掌中微微脉动，深暗之域已近在眼前。",
     chapterId: "world.deepdark",
     order: 1,
     rarity: "common",
@@ -34,9 +34,9 @@ export const worldDeepdarkQuests: QuestDefinitionV2[] = [
   }),
   worldPresetQuest({
     id: "preset.world.deepdark.enter",
-    title: "深暗之域，音量归零",
-    description: "亲自进入深暗之域生物群系。系统必须确认当前生物群系，站在洞口听尖啸声不算真正到场。",
-    completionMessage: "深暗之域已抵达，现在连脚步都显得很响。",
+    title: "静默深渊",
+    description: "屏息潜行，亲自踏入幽匿覆盖的深暗之域生物群系。",
+    completionMessage: "四周万籁俱寂，请放轻脚步谨慎前行。",
     chapterId: "world.deepdark",
     order: 2,
     rarity: "rare",
@@ -54,9 +54,9 @@ export const worldDeepdarkQuests: QuestDefinitionV2[] = [
   }),
   worldPresetQuest({
     id: "preset.world.deepdark.ancient_city",
-    title: "整座城市，都在屏住呼吸",
-    description: "亲自进入一座远古城市。只有可靠结构识别才会完成；回响碎片、唱片或附魔书都不能替你证明到场。",
-    completionMessage: "远古城市已确认，寂静终于有了轮廓。",
+    title: "远古城市",
+    description: "循着幽匿深处前行，亲自步入沉睡于地底的宏伟远古城市。",
+    completionMessage: "雄伟而沉寂的古城遗迹在微光中显现。",
     chapterId: "world.deepdark",
     order: 3,
     rarity: "epic",
@@ -73,9 +73,9 @@ export const worldDeepdarkQuests: QuestDefinitionV2[] = [
   }),
   worldPresetQuest({
     id: "preset.world.deepdark.echo_shard",
-    title: "过去碎成了八小块",
-    description: "让背包里同时拥有至少 8 个回响碎片。每一块都像在回放旧日噪声，八块凑齐就能指向更实际的用途。",
-    completionMessage: "八枚回响碎片齐聚，过去开始指路。",
+    title: "回响碎片",
+    description: "在远古城市宝箱中搜集并同时拥有至少 8 枚回响碎片。",
+    completionMessage: "八枚回响碎片集齐，足以铸成指引往昔的指针。",
     chapterId: "world.deepdark",
     order: 4,
     rarity: "epic",
@@ -87,9 +87,9 @@ export const worldDeepdarkQuests: QuestDefinitionV2[] = [
   }),
   worldPresetQuest({
     id: "preset.world.deepdark.recovery_compass",
-    title: "上次倒下的地方，在这边",
-    description: "在收集回响碎片后，让背包里出现一个追溯指针。它不会替你捡回装备，但至少能让遗物不再只靠记忆定位。",
-    completionMessage: "追溯指针到手，翻车地点终于不再失联。",
+    title: "追溯指针",
+    description: "用回响碎片合成并拥有一个追溯指针，随时指引你上次陨落的位置。",
+    completionMessage: "追溯指针已锻成，失落的行囊不再无迹可寻。",
     chapterId: "world.deepdark",
     order: 5,
     rarity: "epic",
@@ -104,9 +104,9 @@ export const worldDeepdarkQuests: QuestDefinitionV2[] = [
   }),
   worldPresetQuest({
     id: "preset.world.deepdark.swift_sneak",
-    title: "蹲着走，也能走出残影",
-    description: "持有一本带迅捷潜行的附魔书，或穿着带该附魔的装备。必须读取附魔组件，物品名称里写几个字不算。",
-    completionMessage: "迅捷潜行已确认，蹲行从此不再像罚站。",
+    title: "迅捷潜行",
+    description: "在远古城市寻获带有迅捷潜行附魔的附魔书，或穿戴附有该附魔的护腿。",
+    completionMessage: "习得迅捷潜行，无声穿梭于暗影之中更加自如。",
     chapterId: "world.deepdark",
     order: 6,
     rarity: "epic",

@@ -107,10 +107,7 @@ test("current-state milestones absorb waypoint, land and guild evidence exactly 
   assert.equal(progress.historical, undefined);
   assert.equal(progress.unknown, undefined);
 
-  assert.deepEqual(
-    content.reconcileSnapshotGoals({ goals, progress, selectors: {}, creeperState: summary }),
-    []
-  );
+  assert.deepEqual(content.reconcileSnapshotGoals({ goals, progress, selectors: {}, creeperState: summary }), []);
 });
 
 test("dirty queue treats Creeper state as an independent provider", () => {
@@ -149,10 +146,16 @@ test("join and Creeper success paths schedule state reconciliation after auto-ac
   assert.match(queue, /buildPlayerCreeperStateSummary\(player\)/);
 
   const events = read("scripts/events/handlers/quest.ts");
-  assert.match(events, /playerSpawn[\s\S]*event\.initialSpawn[\s\S]*questSnapshotRuntime\.markAll\(event\.player, "player_join"\)/);
+  assert.match(
+    events,
+    /playerSpawn[\s\S]*event\.initialSpawn[\s\S]*questSnapshotRuntime\.markAll\(event\.player, "player_join"\)/
+  );
 
   const integration = read("scripts/features/quest/integrations/creeper-quest-events.ts");
-  assert.match(integration, /finally \{[\s\S]*snapshotQueue\.mark\(player, "creeper_state", `creeper_success:\$\{event\}`\)/);
+  assert.match(
+    integration,
+    /finally \{[\s\S]*snapshotQueue\.mark\(player, "creeper_state", `creeper_success:\$\{event\}`\)/
+  );
 
   const playerService = read("scripts/features/quest/services/quest-player.ts");
   assert.match(playerService, /creeperState: batch\.creeperState/);

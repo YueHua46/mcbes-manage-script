@@ -1,12 +1,12 @@
 /**
  * 原版物品 Chest UI 贴图路径（自动生成，请勿手改）
- * 游戏版本: 1.26.52
- * 内容版本: 1.26.50
- * 数据源: Mojang/bedrock-samples @ v1.26.50.4 (46ba6ea985fb5a92d79a9419198f10dda14c199d)
- * 生成命令: npm run build:vanilla-icon-map -- 1.26.52
+ * 游戏版本: 1.26.70
+ * 内容版本: 1.26.70
+ * 数据源: Mojang/bedrock-samples @ v1.26.70.3 (8f675ac1018d3c170a8cc1027421275c7867ad2b)
+ * 生成命令: npm run build:vanilla-icon-map -- 1.26.70
  */
-export const VANILLA_ITEM_ICON_PATHS_VERSION = "1.26.52";
-export const VANILLA_ITEM_ICON_SOURCE_COMMIT = "46ba6ea985fb5a92d79a9419198f10dda14c199d";
+export const VANILLA_ITEM_ICON_PATHS_VERSION = "1.26.70";
+export const VANILLA_ITEM_ICON_SOURCE_COMMIT = "8f675ac1018d3c170a8cc1027421275c7867ad2b";
 
 export const vanillaItemIconPaths: Record<string, string> = {
   "minecraft:acacia_boat": "textures/items/boat_acacia",
@@ -180,6 +180,7 @@ export const vanillaItemIconPaths: Record<string, string> = {
   "minecraft:brick_slab": "textures/blocks/brick",
   "minecraft:brick_stairs": "textures/blocks/brick",
   "minecraft:brick_wall": "textures/blocks/brick",
+  "minecraft:brittle_ice": "textures/blocks/brittle_ice_0",
   "minecraft:brown_bundle": "textures/items/bundle_brown",
   "minecraft:brown_candle": "textures/blocks/candles/brown_candle",
   "minecraft:brown_carpet": "textures/blocks/wool_colored_brown",
@@ -214,6 +215,10 @@ export const vanillaItemIconPaths: Record<string, string> = {
   "minecraft:cactus_flower": "textures/blocks/cactus_flower",
   "minecraft:cake": "textures/items/cake",
   "minecraft:calcite": "textures/blocks/calcite",
+  "minecraft:calcite_pillar": "textures/blocks/calcite_pillar_top",
+  "minecraft:calcite_slab": "textures/blocks/calcite",
+  "minecraft:calcite_stairs": "textures/blocks/calcite",
+  "minecraft:calcite_wall": "textures/blocks/calcite",
   "minecraft:calibrated_sculk_sensor": "textures/blocks/calibrated_sculk_sensor_top",
   "minecraft:camel_husk_spawn_egg": "textures/items/spawn_eggs/spawn_egg_camel_husk",
   "minecraft:camel_spawn_egg": "textures/items/spawn_eggs/spawn_egg_camel",
@@ -260,11 +265,13 @@ export const vanillaItemIconPaths: Record<string, string> = {
   "minecraft:chiseled_copper": "textures/blocks/chiseled_copper",
   "minecraft:chiseled_deepslate": "textures/blocks/deepslate/chiseled_deepslate",
   "minecraft:chiseled_nether_bricks": "textures/blocks/chiseled_nether_bricks",
+  "minecraft:chiseled_packed_ice": "textures/blocks/chiseled_packed_ice",
   "minecraft:chiseled_polished_blackstone": "textures/blocks/chiseled_polished_blackstone",
   "minecraft:chiseled_quartz_block": "textures/blocks/quartz_block_chiseled_top",
   "minecraft:chiseled_red_sandstone": "textures/blocks/red_sandstone_top",
   "minecraft:chiseled_resin_bricks": "textures/blocks/chiseled_resin_bricks",
   "minecraft:chiseled_sandstone": "textures/blocks/sandstone_top",
+  "minecraft:chiseled_soulshale": "textures/blocks/chiseled_soulshale",
   "minecraft:chiseled_stone_bricks": "textures/blocks/stonebrick_carved",
   "minecraft:chiseled_sulfur": "textures/blocks/chiseled_sulfur",
   "minecraft:chiseled_tuff": "textures/blocks/chiseled_tuff_top",
@@ -568,6 +575,7 @@ export const vanillaItemIconPaths: Record<string, string> = {
   "minecraft:friend_pottery_sherd": "textures/items/friend_pottery_sherd",
   "minecraft:frog_spawn": "textures/blocks/frogspawn",
   "minecraft:frog_spawn_egg": "textures/items/spawn_eggs/spawn_egg_frog",
+  "minecraft:frostbite_spawn_egg": "textures/items/spawn_eggs/spawn_egg_frostbite",
   "minecraft:frosted_ice": "textures/blocks/frosted_ice_0",
   "minecraft:furnace": "textures/blocks/furnace_top",
   "minecraft:ghast_spawn_egg": "textures/items/spawn_eggs/spawn_egg_ghast",
@@ -679,6 +687,9 @@ export const vanillaItemIconPaths: Record<string, string> = {
   "minecraft:howl_pottery_sherd": "textures/items/howl_pottery_sherd",
   "minecraft:husk_spawn_egg": "textures/items/spawn_eggs/spawn_egg_husk",
   "minecraft:ice": "textures/blocks/ice",
+  "minecraft:ice_ball": "textures/items/ice_ball",
+  "minecraft:ice_crystal": "textures/items/ice_crystal",
+  "minecraft:icicle": "textures/items/icicle",
   "minecraft:infested_chiseled_stone_bricks": "textures/blocks/stonebrick_carved",
   "minecraft:infested_cobblestone": "textures/blocks/cobblestone",
   "minecraft:infested_cracked_stone_bricks": "textures/blocks/stonebrick_cracked",
@@ -890,6 +901,7 @@ export const vanillaItemIconPaths: Record<string, string> = {
   "minecraft:music_disc_creator": "textures/items/music_disc_creator",
   "minecraft:music_disc_creator_music_box": "textures/items/music_disc_creator_music_box",
   "minecraft:music_disc_far": "textures/items/record_far",
+  "minecraft:music_disc_flurry": "textures/items/music_disc_flurry",
   "minecraft:music_disc_lava_chicken": "textures/items/music_disc_lava_chicken",
   "minecraft:music_disc_mall": "textures/items/record_mall",
   "minecraft:music_disc_mellohi": "textures/items/record_mellohi",
@@ -995,6 +1007,10 @@ export const vanillaItemIconPaths: Record<string, string> = {
   "minecraft:oxidized_cut_copper_stairs": "textures/blocks/oxidized_cut_copper",
   "minecraft:oxidized_lightning_rod": "textures/blocks/oxidized_lightning_rod",
   "minecraft:packed_ice": "textures/blocks/ice_packed",
+  "minecraft:packed_ice_brick_slab": "textures/blocks/packed_ice_bricks",
+  "minecraft:packed_ice_brick_stairs": "textures/blocks/packed_ice_bricks",
+  "minecraft:packed_ice_brick_wall": "textures/blocks/packed_ice_bricks",
+  "minecraft:packed_ice_bricks": "textures/blocks/packed_ice_bricks",
   "minecraft:packed_mud": "textures/blocks/packed_mud",
   "minecraft:painting": "textures/items/painting",
   "minecraft:pale_hanging_moss": "textures/blocks/pale_hanging_moss_middle",
@@ -1076,6 +1092,14 @@ export const vanillaItemIconPaths: Record<string, string> = {
   "minecraft:polished_blackstone_slab": "textures/blocks/polished_blackstone",
   "minecraft:polished_blackstone_stairs": "textures/blocks/polished_blackstone",
   "minecraft:polished_blackstone_wall": "textures/blocks/polished_blackstone",
+  "minecraft:polished_calcite": "textures/blocks/polished_calcite",
+  "minecraft:polished_calcite_brick_slab": "textures/blocks/polished_calcite_bricks",
+  "minecraft:polished_calcite_brick_stairs": "textures/blocks/polished_calcite_bricks",
+  "minecraft:polished_calcite_brick_wall": "textures/blocks/polished_calcite_bricks",
+  "minecraft:polished_calcite_bricks": "textures/blocks/polished_calcite_bricks",
+  "minecraft:polished_calcite_slab": "textures/blocks/polished_calcite",
+  "minecraft:polished_calcite_stairs": "textures/blocks/polished_calcite",
+  "minecraft:polished_calcite_wall": "textures/blocks/polished_calcite",
   "minecraft:polished_cinnabar": "textures/blocks/polished_cinnabar",
   "minecraft:polished_cinnabar_slab": "textures/blocks/polished_cinnabar",
   "minecraft:polished_cinnabar_stairs": "textures/blocks/polished_cinnabar",
@@ -1297,6 +1321,10 @@ export const vanillaItemIconPaths: Record<string, string> = {
   "minecraft:snort_pottery_sherd": "textures/items/snort_pottery_sherd",
   "minecraft:snout_armor_trim_smithing_template": "textures/items/snout_armor_trim_smithing_template",
   "minecraft:snow": "textures/blocks/snow",
+  "minecraft:snow_brick_slab": "textures/blocks/snow_bricks",
+  "minecraft:snow_brick_stairs": "textures/blocks/snow_bricks",
+  "minecraft:snow_brick_wall": "textures/blocks/snow_bricks",
+  "minecraft:snow_bricks": "textures/blocks/snow_bricks",
   "minecraft:snow_golem_spawn_egg": "textures/items/spawn_eggs/spawn_egg_snow_golem",
   "minecraft:snow_layer": "textures/blocks/snow",
   "minecraft:snowball": "textures/items/snowball",

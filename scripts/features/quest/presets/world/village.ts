@@ -3,8 +3,8 @@ import { inventoryGoal, milestoneGoal, worldChapter, worldPresetQuest, counterGo
 
 export const worldVillageChapter: QuestChapterDefinition = worldChapter({
   id: "world.village",
-  title: "村口经济学与防卫课",
-  description: "先和村民谈生意，再替整座村庄处理不讲道理的访客。文明与战斗，这里两门都考。",
+  title: "村庄与袭击",
+  description: "与村民贸易往来、救治受染村民，并在灾厄袭击来临时守护整座村庄。",
   order: 1,
   unlockRule: { type: "always" },
   questIds: [
@@ -20,9 +20,9 @@ export const worldVillageChapter: QuestChapterDefinition = worldChapter({
 export const worldVillageQuests: QuestDefinitionV2[] = [
   worldPresetQuest({
     id: "preset.world.village.first_trade",
-    title: "绿眼睛盯上了你的库存",
-    description: "和村民成功完成一次交易。打开界面看看不算，必须真的交货并拿到对方给出的商品。",
-    completionMessage: "第一笔村民交易成交，绿宝石开始流通。",
+    title: "初次贸易",
+    description: "与任意村民成功完成一次交易，以绿宝石换取所需物资。",
+    completionMessage: "第一笔交易顺利达成，村庄的大门向你敞开。",
     chapterId: "world.village",
     order: 1,
     rarity: "common",
@@ -34,9 +34,9 @@ export const worldVillageQuests: QuestDefinitionV2[] = [
   }),
   worldPresetQuest({
     id: "preset.world.village.trader",
-    title: "绿宝石也有流水账",
-    description: "在第一次成交后累计完成 10 次村民交易。买卖品种不限，但每一笔都必须由交易成功事件确认。",
-    completionMessage: "十笔交易落账，你已经是村口熟面孔。",
+    title: "商路熟客",
+    description: "继续与村民往来贸易，累计完成 10 次成功交易。",
+    completionMessage: "十笔交易尽数成交，你已是村庄最信赖的商旅。",
     chapterId: "world.village",
     order: 2,
     rarity: "rare",
@@ -49,9 +49,9 @@ export const worldVillageQuests: QuestDefinitionV2[] = [
   }),
   worldPresetQuest({
     id: "preset.world.village.cure",
-    title: "打折之前，先把人救回来",
-    description: "成功治愈一名僵尸村民。虚弱效果、金苹果和漫长等待必须形成完整治愈结果，不能只做前半套。",
-    completionMessage: "村民恢复理智，也记住了这份救命人情。",
+    title: "重获新生",
+    description: "对僵尸村民施加虚弱效果并喂食金苹果，成功将其治愈为普通村民。",
+    completionMessage: "迷失的村民重归清明，将永远铭记你的援手。",
     chapterId: "world.village",
     order: 3,
     rarity: "epic",
@@ -63,9 +63,9 @@ export const worldVillageQuests: QuestDefinitionV2[] = [
   }),
   worldPresetQuest({
     id: "preset.world.village.ominous_bottle",
-    title: "这瓶子一看就不吉利",
-    description: "让背包里出现任意等级的不祥之瓶。可以先收着，但喝之前最好确认村庄是否愿意配合你的冒险计划。",
-    completionMessage: "不祥之瓶已入袋，麻烦也进入待命状态。",
+    title: "不祥之兆",
+    description: "击败袭击队长并获得任意等级的不祥之瓶，开启更高强度的挑战。",
+    completionMessage: "不祥之瓶在手，危机与丰厚战利品同时临近。",
     chapterId: "world.village",
     order: 4,
     rarity: "rare",
@@ -77,9 +77,9 @@ export const worldVillageQuests: QuestDefinitionV2[] = [
   }),
   worldPresetQuest({
     id: "preset.world.village.raid",
-    title: "村庄保卫战，正式开席",
-    description: "在拥有不祥之物后，参与并成功赢下一次袭击。只击倒几个灾厄村民不算，系统必须确认整场袭击胜利。",
-    completionMessage: "袭击结束，村庄的钟终于能正常报时。",
+    title: "村庄英雄",
+    description: "击退所有来袭的灾厄村民波次，成功保卫村庄赢下一场袭击战。",
+    completionMessage: "号角平息，你在村民的欢呼声中赢得了村庄英雄之名。",
     chapterId: "world.village",
     order: 5,
     rarity: "epic",
@@ -97,9 +97,9 @@ export const worldVillageQuests: QuestDefinitionV2[] = [
   }),
   worldPresetQuest({
     id: "preset.world.village.totem",
-    title: "死亡申请，被驳回一次",
-    description: "让背包里出现一个不死图腾。它不会让你永久无敌，但能在最尴尬的一次失误里替你按下撤回。",
-    completionMessage: "不死图腾到手，生命多了一次撤回机会。",
+    title: "不死庇护",
+    description: "获取并拥有一个不死图腾，在遭遇致命危机时替你挡下死神一击。",
+    completionMessage: "金色图腾护佑在身，冒险之路多了一道生机。",
     chapterId: "world.village",
     order: 6,
     rarity: "epic",

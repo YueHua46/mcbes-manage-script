@@ -574,55 +574,6 @@ class FakePlayerService {
     return this.delete(player, item.id);
   }
 
-  dropAllItems(operator: Player, id: string): { stacks: number; items: number } | string {
-    const item = this.getById(id);
-    if (!item) return "假人不存在";
-    if (!this.canManageInventoryAccess(operator, item)) return "无权让这个假人丢出物品";
-    if (getFakePlayerType(item) !== "simulated") return "旧版实体假人没有玩家背包";
-    const simulated = this.getSimulatedPlayer(item);
-    if (!simulated?.isValid) return "假人当前不在线或所在区块未加载";
-
-    let stacks = 0;
-    let items = 0;
-    const drop = (stack: ItemStack): boolean => {
-      try {
-        simulated.dimension.spawnItem(stack, simulated.location);
-        stacks++;
-        items += stack.amount;
-        return true;
-      } catch {
-        return false;
-      }
-    };
-
-    simulated.stopUsingItem();
-    simulated.stopBreakingBlock();
-    const container = simulated.getComponent("inventory")?.container;
-    if (container) {
-      for (let slot = 0; slot < container.size; slot++) {
-        const stack = container.getItem(slot);
-        if (stack && drop(stack)) container.setItem(slot, undefined);
-      }
-    }
-
-    const equippable = simulated.getComponent("equippable");
-    for (const slot of [
-      EquipmentSlot.Head,
-      EquipmentSlot.Chest,
-      EquipmentSlot.Legs,
-      EquipmentSlot.Feet,
-      EquipmentSlot.Offhand,
-    ]) {
-      const stack = equippable?.getEquipment(slot);
-      if (stack && drop(stack)) equippable?.setEquipment(slot, undefined);
-    }
-
-    item.inventory = {};
-    this.db.set(item.id, item);
-    this.db.save();
-    return { stacks, items };
-  }
-
   getBehavior(item: IFakePlayer): FakePlayerBehavior {
     return this.normalizeBehavior(item.behavior);
   }
@@ -1362,7 +1313,7 @@ class FakePlayerService {
       return;
     }
     if (behavior.action === "hold_break") {
-      const hit = simulated.getBlockFromViewDirection({ maxDistance: 6 });
+      const hit = simulated.getBlockFromViewDirection({ maxDistance: 6, usePreciseRaycast: true });
       const previousTarget = this.breakingTargetById.get(item.id);
       if (!hit) {
         if (previousTarget) simulated.stopBreakingBlock();

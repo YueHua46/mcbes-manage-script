@@ -8,6 +8,7 @@ import { getItemDisplayName, hasAnyEnchantment } from "../../../shared/utils/ite
 import { openDialogForm } from "../../components/dialog";
 import { color } from "../../../shared/utils/color";
 import { getOnlineRealPlayers } from "../../../shared/utils/online-players";
+import { isVirtualContainerSupported, openSharedVirtualContainer } from "../../../features/platform/sapi-capabilities";
 
 const FAKE_INVENTORY_VISIBLE_SLOTS = 36;
 const MSG_VIEWER_BAG_FULL = "§e你的背包已满，无法接收物品。";
@@ -86,21 +87,6 @@ export function openFakePlayerInteractMenu(viewer: Player, fakeId: string): void
   if (canManage) {
     form.button("管理背包权限", "textures/icons/settings");
     actions.push(() => openFakePlayerInventoryAccessForm(viewer, fakeId));
-    form.button("丢出身上全部物品", "textures/icons/deny");
-    actions.push(() => {
-      const result = fakePlayerService.dropAllItems(viewer, fakeId);
-      openDialogForm(
-        viewer,
-        {
-          title: typeof result === "string" ? "丢出失败" : "已丢出全部物品",
-          desc:
-            typeof result === "string"
-              ? color.red(result)
-              : color.green(`已在假人脚下丢出 ${result.stacks} 堆、共 ${result.items} 个物品。`),
-        },
-        () => openFakePlayerInteractMenu(viewer, fakeId)
-      );
-    });
   }
   form.button("关闭", "textures/icons/back");
   actions.push(() => undefined);
@@ -282,8 +268,52 @@ export function openFakePlayerInventoryForm(viewer: Player, fakeId: string): voi
   }
 
   const targetSlots = Math.min(fakeContainer.size, FAKE_INVENTORY_VISIBLE_SLOTS);
+
+  // 优先使用 1.26.70 原生 VirtualContainer 实现多人实时拖拽编辑，不可用时平滑回退到 ChestFormData
+  if (isVirtualContainerSupported()) {
+    const vc = openSharedVirtualContainer(viewer, {
+      key: `fake_inv:${fakeId}`,
+      size: targetSlots,
+      title: `§6假人背包 · §f${fakeItem.name}`,
+      populate: (container) => {
+        for (let i = 0; i < targetSlots; i++) {
+          const item = fakeContainer.getItem(i);
+          if (item) container.setItem(i, item.clone());
+        }
+      },
+      onItemChange: (event) => {
+        const liveFake = fakePlayerService.getLivePlayer(fakeId);
+        const liveInv = liveFake?.isValid ? liveFake.getComponent("inventory")?.container : undefined;
+        if (!liveInv || event.slot < 0 || event.slot >= liveInv.size) return;
+        liveInv.setItem(event.slot, event.itemStack?.clone());
+        fakePlayerService.persistInventory(fakeId);
+      },
+      onClose: () => {
+        fakePlayerService.persistInventory(fakeId);
+      },
+      onShutdown: () => {
+        fakePlayerService.persistInventory(fakeId);
+      },
+      onOpenFailed: () => {
+        openFakePlayerInventoryLegacyForm(viewer, fakeId, fakeItem.name, fakeContainer, viewerContainer, targetSlots);
+      },
+    });
+    if (vc) return;
+  }
+
+  openFakePlayerInventoryLegacyForm(viewer, fakeId, fakeItem.name, fakeContainer, viewerContainer, targetSlots);
+}
+
+function openFakePlayerInventoryLegacyForm(
+  viewer: Player,
+  fakeId: string,
+  fakeName: string,
+  fakeContainer: Container,
+  viewerContainer: Container,
+  targetSlots: number
+): void {
   const chestForm = new ChestFormData("36_inv");
-  chestForm.title(`§6上边容器为假人 §f${fakeItem.name} §6的背包\n§7下边容器即为你的背包`);
+  chestForm.title(`§6上边容器为假人 §f${fakeName} §6的背包\n§7下边容器即为你的背包`);
 
   for (let i = 0; i < targetSlots; i++) {
     const item = fakeContainer.getItem(i);

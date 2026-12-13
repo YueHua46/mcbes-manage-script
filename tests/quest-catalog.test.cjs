@@ -36,7 +36,7 @@ function createRegistries() {
 test("released wilderness tasks become available without resetting saved administrator overrides", () => {
   const registries = createRegistries();
   const catalog = new catalogModule.EffectiveQuestCatalog({ ...registries, customQuests: [] });
-  const ready = ["dappled_forest", "poplar", "shelf_mushroom", "red_shrub", "cushion"];
+  const ready = ["dappled_forest", "poplar", "shelf_mushroom", "red_shrub", "camp", "cushion"];
   for (const suffix of ready) {
     const entry = catalog.getEffectiveQuest(`preset.experiment.drop3.${suffix}`);
     assert.equal(entry.packEnabled, true);
@@ -46,7 +46,7 @@ test("released wilderness tasks become available without resetting saved adminis
       true
     );
   }
-  for (const suffix of ["camp", "straw_bed"]) {
+  for (const suffix of ["straw_bed"]) {
     const entry = catalog.getEffectiveQuest(`preset.experiment.drop3.${suffix}`);
     assert.equal(
       entry.definition.requiredCapabilities.every((id) => registries.capabilities.isAvailable(id)),
@@ -96,9 +96,9 @@ test("the complete preset catalog registers all 158 stable quests", () => {
   const snapshot = presets.snapshot();
   const diagnostics = catalogModule.validatePresetRegistry(snapshot, selectors, capabilities);
 
-  assert.equal(snapshot.packs.length, 10);
-  assert.equal(snapshot.chapters.length, 24);
-  assert.equal(snapshot.quests.length, 158);
+  assert.equal(snapshot.packs.length, 11);
+  assert.equal(snapshot.chapters.length, 25);
+  assert.equal(snapshot.quests.length, 164);
   assert.deepEqual(diagnostics, []);
   assert.equal(
     snapshot.quests.every((quest) => quest.source === "preset"),
@@ -111,7 +111,7 @@ test("the complete preset catalog registers all 158 stable quests", () => {
         snapshot.quests.filter((quest) => quest.reliability === reliability).length,
       ])
     ),
-    { A: 100, B: 50, C: 8 }
+    { A: 105, B: 51, C: 8 }
   );
   assert.equal(
     snapshot.quests.every((quest) => quest.id.startsWith("preset.")),
@@ -125,17 +125,21 @@ test("the complete preset catalog registers all 158 stable quests", () => {
     snapshot.quests.some((quest) => /\d{10,}/.test(quest.id)),
     false
   );
-  assert.equal(snapshot.packs.find((pack) => pack.id === "preset.core")?.title, "方块世界，先活下来再说");
+  assert.equal(snapshot.packs.find((pack) => pack.id === "preset.core")?.title, "主线征程");
   assert.equal(
     snapshot.chapters.every((chapter) => chapter.description.length >= 18),
     true
   );
   assert.equal(
-    snapshot.quests.every((quest) => quest.title.length >= 5),
+    snapshot.quests.every((quest) => quest.title.length >= 3 && quest.title.length <= 12),
     true
   );
   assert.equal(
-    snapshot.quests.every((quest) => quest.description.length >= 24),
+    snapshot.quests.every((quest) => quest.description.length >= 16),
+    true
+  );
+  assert.equal(
+    snapshot.quests.every((quest) => !/\b(Adapter|selector|identifier)\b/i.test(quest.description)),
     true
   );
   assert.equal(
@@ -238,8 +242,8 @@ test("effective catalog rejects preset/custom id conflicts without hiding active
     capabilities,
   });
 
-  assert.equal(effective.getAll().length, 150);
-  assert.equal(effective.getAll({ includePlanned: true }).length, 158);
+  assert.equal(effective.getAll().length, 156);
+  assert.equal(effective.getAll({ includePlanned: true }).length, 164);
   assert.equal(
     effective.getDiagnostics().some((diagnostic) => diagnostic.code === "preset_custom_id_conflict"),
     true

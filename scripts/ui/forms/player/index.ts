@@ -10,9 +10,11 @@ import { CreeperActionFormData as ActionFormData } from "../../creeper-action-fo
 import { openServerMenuForm } from "../server";
 import { useAllPlayers } from "../../../shared/hooks/use-player";
 import { color } from "../../../shared/utils/color";
-import PlayerSetting, { EFunNames, nameColors } from "../../../features/player/services/player-settings";
+import PlayerSetting, { EFunNames, formatColorCodeLabel } from "../../../features/player/services/player-settings";
 import nameDisplay from "../../../features/player/services/name-display";
 import { openDialogForm } from "../../../ui/components/dialog";
+import { openPlayerChatColorPickerForm } from "../../components/chat-color-picker";
+import { formatPlayerChatLine } from "../../../events/handlers/chat";
 import { namePrefixMap } from "../../../assets/glyph-map";
 import setting from "../../../features/system/services/setting";
 import { isAdmin } from "../../../shared/utils/common";
@@ -20,6 +22,12 @@ import { teleportPlayer as doTpaTeleport, notifyReject } from "../../../features
 import * as tpaRequest from "../../../features/player/services/tpa-request";
 import { openFakePlayerMenu } from "./fake-player";
 import { getOnlineRealPlayerByName } from "../../../shared/utils/online-players";
+import {
+  getPlayerOneClickPreference,
+  isOneClickServerEnabled,
+  ONE_CLICK_FEATURES,
+  setPlayerOneClickPreference,
+} from "../../../features/one-click/one-click-preferences";
 
 // ==================== TPA传送系统 ====================
 
@@ -177,6 +185,7 @@ function createPlayerActionForm(): ActionFormData {
   form.button("聊天栏配置", "textures/icons/chat_bubble_white");
   form.button("名字显示设置", "textures/icons/profile");
   form.button("状态栏显示设置", "textures/icons/status_bar_settings");
+  form.button("一键连锁设置", "textures/icons/pickaxe");
   form.button("返回", "textures/icons/back");
   return form;
 }
@@ -206,6 +215,9 @@ export function openPlayerActionForm(player: Player): void {
         openPlayerHudSettingsForm(player);
         break;
       case 6:
+        openPlayerOneClickSettingsForm(player);
+        break;
+      case 7:
         openServerMenuForm(player);
         break;
     }
@@ -256,6 +268,63 @@ function openPlayerHudSettingsForm(player: Player): void {
     const enabled = data.formValues[0] as boolean;
     PlayerSetting.setPlayerHudEnabled(player, enabled);
     player.sendMessage(enabled ? "§a已开启右上角玩家状态栏。" : "§e已关闭右上角玩家状态栏。");
+    openPlayerActionForm(player);
+  });
+}
+
+/** 玩家个人一键连锁设置：服主全局关闭的项优先级更高，个人开启也不会生效。 */
+export function openPlayerOneClickSettingsForm(player: Player): void {
+  const form = new ModalFormData();
+  form.title("一键连锁设置");
+
+  const serverStates = ONE_CLICK_FEATURES.map((feature) => isOneClickServerEnabled(feature.key));
+
+  ONE_CLICK_FEATURES.forEach((feature, index) => {
+    const serverEnabled = serverStates[index];
+    if (serverEnabled) {
+      form.toggle(feature.label, {
+        defaultValue: getPlayerOneClickPreference(player, feature.key),
+        tooltip: `${feature.usageHint}。此开关仅对你自己生效，可随时关闭防止误触。`,
+      });
+    } else {
+      form.toggle(`${feature.label} §c(服主已全局禁用)`, {
+        defaultValue: false,
+        tooltip: "服主已在系统设置中全局关闭该功能，即使个人开启也不会生效。",
+      });
+    }
+  });
+
+  form.submitButton("保存设置");
+
+  form.show(player).then((data) => {
+    if (data.cancelationReason || data.canceled || !data.formValues) {
+      openPlayerActionForm(player);
+      return;
+    }
+
+    const blockedEnabledNames: string[] = [];
+    const summaryParts: string[] = [];
+
+    ONE_CLICK_FEATURES.forEach((feature, index) => {
+      const wanted = Boolean(data.formValues?.[index]);
+      const serverEnabled = serverStates[index];
+
+      if (!serverEnabled) {
+        if (wanted) {
+          blockedEnabledNames.push(feature.label);
+        }
+        summaryParts.push(`${feature.label}:§8服主禁用`);
+        return;
+      }
+
+      setPlayerOneClickPreference(player, feature.key, wanted);
+      summaryParts.push(`${feature.label}:${wanted ? "§a开" : "§c关"}`);
+    });
+
+    player.sendMessage(`§a一键连锁设置已保存 §7(${summaryParts.join("§7 / ")}§7)`);
+    if (blockedEnabledNames.length > 0) {
+      player.sendMessage(`§e提示：${blockedEnabledNames.join("、")} 当前已被服主全局关闭，个人开启暂不生效。`);
+    }
     openPlayerActionForm(player);
   });
 }
@@ -449,19 +518,29 @@ export function openPlayerDisplaySettingsForm(player: Player): void {
   form.title("名字显示设置");
 
   const currentSettings = PlayerSetting.getPlayerDisplaySettings(player);
-  const colorName = nameColors[currentSettings.nameColor as keyof typeof nameColors] || "§f白色";
+  const serverNameColor = String(setting.getState("playerNameColor") ?? "§f");
+  const serverChatColor = String(setting.getState("playerChatColor") ?? "§f");
+  const nameColorText = currentSettings.customNameColor
+    ? formatColorCodeLabel(currentSettings.customNameColor)
+    : `§7跟随服务器默认(${formatColorCodeLabel(serverNameColor)}§7)§r`;
+  const chatColorText = currentSettings.chatColor
+    ? formatColorCodeLabel(currentSettings.chatColor)
+    : `§7跟随服务器默认(${formatColorCodeLabel(serverChatColor)}§7)§r`;
   const alias = currentSettings.alias || "无";
+  const chatPreview = formatPlayerChatLine(player, "你好，这是一条预览消息！");
 
   form.body({
     rawtext: [
       { text: `§a当前设置:\n` },
-      { text: `§a名字颜色: ${currentSettings.nameColor}${colorName}\n` },
+      { text: `§a名字颜色: ${nameColorText}\n` },
+      { text: `§a聊天颜色: ${chatColorText}\n` },
       { text: `§a别名: §f${alias}\n` },
-      { text: `§a预览: ${PlayerSetting.getPlayerDisplayName(player)}\n` },
+      { text: `§a头顶预览: ${PlayerSetting.getPlayerDisplayName(player)}§r\n` },
+      { text: `§a聊天预览:\n${chatPreview}§r\n` },
     ],
   });
 
-  form.button("设置名字颜色", "textures/icons/asker");
+  form.button("设置名字与聊天颜色", "textures/icons/name_color");
   form.button("设置别名", "textures/icons/edit2");
   form.button("重置设置", "textures/icons/leave_queue");
   form.button("返回", "textures/icons/back");
@@ -491,44 +570,7 @@ export function openPlayerDisplaySettingsForm(player: Player): void {
 }
 
 export function openNameColorSettingsForm(player: Player): void {
-  const form = new ActionFormData();
-  form.title("设置名字颜色");
-
-  const currentColor = PlayerSetting.getPlayerNameColor(player);
-  form.body({
-    rawtext: [
-      { text: `§a选择你喜欢的名字颜色:\n` },
-      { text: `§a当前颜色: ${currentColor}${nameColors[currentColor]}\n` },
-    ],
-  });
-
-  const colorEntries = Object.entries(nameColors);
-  colorEntries.forEach(([, name]) => {
-    form.button(name, "textures/icons/name_color");
-  });
-
-  form.button("返回", "textures/icons/back");
-
-  form.show(player).then((data) => {
-    if (data.cancelationReason || data.canceled) return;
-
-    if (data.selection === colorEntries.length) {
-      openPlayerDisplaySettingsForm(player);
-      return;
-    }
-
-    if (typeof data.selection === "number" && data.selection < colorEntries.length) {
-      const selectedColor = colorEntries[data.selection][0];
-      const colorName = colorEntries[data.selection][1];
-
-      PlayerSetting.setPlayerNameColor(player, selectedColor);
-      nameDisplay.forceUpdatePlayerNameDisplay(player);
-      openDialogForm(player, {
-        title: "设置成功",
-        desc: `§a名字颜色已设置为 ${selectedColor}${colorName}§a！`,
-      });
-    }
-  });
+  openPlayerChatColorPickerForm(player, () => openPlayerDisplaySettingsForm(player));
 }
 
 export function openAliasSettingsForm(player: Player): void {

@@ -3,8 +3,8 @@ import { coreChapter, corePresetQuest, inventoryGoal, milestoneGoal } from "../b
 
 export const coreEndChapter: QuestChapterDefinition = coreChapter({
   id: "core.end",
-  title: "终末之战，不许眨眼",
-  description: "水晶、龙息和那条盘旋的巨龙都在等你。这里任务不多，每一步都得有仪式感。",
+  title: "终末之战",
+  description: "摧毁黑曜石柱上的末地水晶，迎战盘旋天际的末影龙，揭开外岛的帷幕。",
   order: 6,
   unlockRule: { type: "quest", questId: "preset.core.eye.enter_end", status: "completed" },
   questIds: ["preset.core.end.kill_dragon", "preset.core.end.dragon_breath", "preset.core.end.gateway"],
@@ -13,9 +13,9 @@ export const coreEndChapter: QuestChapterDefinition = coreChapter({
 export const coreEndQuests: QuestDefinitionV2[] = [
   corePresetQuest({
     id: "preset.core.end.kill_dragon",
-    title: "这次轮到龙看字幕了",
-    description: "参与终末之战并成功击败末影龙。只有巨龙真正倒下才算完成，捡到龙息或经验都不算。",
-    completionMessage: "末影龙倒下，终末诗篇为你翻开。",
+    title: "解放末地",
+    description: "在末地主岛击败末影龙，终结它对这片维度的统治。",
+    completionMessage: "巨龙陨落于虚空之上，终末诗篇为你奏响。",
     chapterId: "core.end",
     order: 1,
     rarity: "legendary",
@@ -32,9 +32,9 @@ export const coreEndQuests: QuestDefinitionV2[] = [
   }),
   corePresetQuest({
     id: "preset.core.end.dragon_breath",
-    title: "巨龙吐息，装瓶带走",
-    description: "让背包里出现至少一瓶龙息。靠近紫色吐息云时记得手快，玻璃瓶能装走它，护甲可装不走伤害。",
-    completionMessage: "龙息封进瓶中，危险气氛成功打包。",
+    title: "龙息采集",
+    description: "在战斗中用玻璃瓶收集并拥有至少一瓶龙息，用于酿造滞留型药水。",
+    completionMessage: "炽烈而神秘的龙息已被妥善封存进玻璃瓶中。",
     chapterId: "core.end",
     order: 2,
     rarity: "rare",
@@ -46,9 +46,9 @@ export const coreEndQuests: QuestDefinitionV2[] = [
   }),
   corePresetQuest({
     id: "preset.core.end.gateway",
-    title: "小黑洞，大远征",
-    description: "击败末影龙后，亲自穿过末地折跃门抵达外岛区域。只有可靠的折跃或区域证据才算，扔珍珠摆拍不算。",
-    completionMessage: "折跃完成，末地外岛向你展开。",
+    title: "折跃外岛",
+    description: "击败末影龙后，穿过末地折跃门前往辽阔的末地外岛。",
+    completionMessage: "穿越星光折跃门，末地外岛的奇景尽收眼底。",
     chapterId: "core.end",
     order: 3,
     rarity: "epic",

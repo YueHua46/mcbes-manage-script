@@ -3,8 +3,8 @@ import { coreChapter, corePresetQuest, inventoryGoal, milestoneGoal } from "../b
 
 export const coreMagicChapter: QuestChapterDefinition = coreChapter({
   id: "core.magic",
-  title: "经验条也有用武之地",
-  description: "把书、青金石和经验摆上桌，让普通工具学会一点不普通的本事。",
+  title: "秘法附魔",
+  description: "以书架、青金石与经验为引，为武器和工具赋予更强大的附魔之力。",
   order: 3,
   unlockRule: {
     type: "any",
@@ -25,9 +25,9 @@ export const coreMagicChapter: QuestChapterDefinition = coreChapter({
 export const coreMagicQuests: QuestDefinitionV2[] = [
   corePresetQuest({
     id: "preset.core.magic.enchanting_table",
-    title: "这桌子会说神秘语言",
-    description: "让背包里出现一张附魔台。钻石和书没有白花，它现在负责把经验条变成真正的战斗力。",
-    completionMessage: "附魔台已就位，经验终于不只负责发绿光。",
+    title: "秘法之台",
+    description: "制作并拥有一张附魔台，开启装备附魔与强化之路。",
+    completionMessage: "附魔台已铸成，神秘符文在书页间悄然流转。",
     chapterId: "core.magic",
     order: 1,
     rarity: "rare",
@@ -41,9 +41,9 @@ export const coreMagicQuests: QuestDefinitionV2[] = [
   }),
   corePresetQuest({
     id: "preset.core.magic.bookshelves",
-    title: "知识摆满一整圈",
-    description: "让背包里同时拥有至少 15 个书架。附魔台也讲究学习氛围，空荡荡的房间只会给你一点小惊喜。",
-    completionMessage: "十五个书架到齐，附魔台开始认真上班。",
+    title: "藏书成林",
+    description: "同时拥有至少 15 个书架，环绕附魔台以解锁最高等级的附魔。",
+    completionMessage: "十五座书架集齐，附魔台终于展现出完整力量。",
     chapterId: "core.magic",
     order: 2,
     rarity: "rare",
@@ -55,9 +55,9 @@ export const coreMagicQuests: QuestDefinitionV2[] = [
   }),
   corePresetQuest({
     id: "preset.core.magic.first_enchant",
-    title: "叮——装备学会了新招",
-    description: "亲手完成一次成功附魔。拿到附魔物品才算数，光在界面里纠结词条不算魔法实践。",
-    completionMessage: "第一次附魔成功，装备开始自带高光。",
+    title: "初次附魔",
+    description: "亲手为任意一件物品或装备成功施加一次附魔。",
+    completionMessage: "紫色光华流转，你的装备获得了新的力量。",
     chapterId: "core.magic",
     order: 3,
     rarity: "rare",
@@ -69,9 +69,9 @@ export const coreMagicQuests: QuestDefinitionV2[] = [
   }),
   corePresetQuest({
     id: "preset.core.magic.anvil",
-    title: "铁砧：经验粉碎机",
-    description: "让背包里出现一座铁砧。它能修装备、改名字，也能用几声清脆的当当把经验条吃得干干净净。",
-    completionMessage: "铁砧到位，经验和装备都准备接受重组。",
+    title: "千锤百炼",
+    description: "锻造并拥有一座铁砧，用于修复装备、合并附魔或铭刻专属名称。",
+    completionMessage: "铁砧已就位，精良装备可在锤打中愈发锋利。",
     chapterId: "core.magic",
     order: 4,
     rarity: "common",
@@ -83,9 +83,9 @@ export const coreMagicQuests: QuestDefinitionV2[] = [
   }),
   corePresetQuest({
     id: "preset.core.magic.enchanted_book",
-    title: "知识真的会发紫光",
-    description: "让背包里出现一本附魔书。不管词条多离谱，先收好，没准哪天它就和某件装备看对眼了。",
-    completionMessage: "附魔书已收藏，纸页里确实藏着点真本事。",
+    title: "秘典藏书",
+    description: "收集或制作一本附魔书，保存珍贵的附魔词条留待日后使用。",
+    completionMessage: "将秘典收入囊中，它终将在关键装备上大放异彩。",
     chapterId: "core.magic",
     order: 5,
     rarity: "rare",

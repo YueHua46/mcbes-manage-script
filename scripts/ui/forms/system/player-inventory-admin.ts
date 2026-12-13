@@ -16,6 +16,11 @@ import ChestFormData from "../../components/chest-ui/chest-forms";
 import type { ChestFormResponse } from "../../components/chest-ui/chest-forms";
 import { getChestItemDurabilityBarValue } from "../../components/chest-ui";
 import { getItemDisplayName, hasAnyEnchantment } from "../../../shared/utils/item-utils";
+import {
+  isVirtualContainerSupported,
+  openSharedVirtualContainer,
+  returnItemToPlayerOrDrop,
+} from "../../../features/platform/sapi-capabilities";
 
 /** 管理员查看模式：主背包+装备 或 末影箱 */
 export type InventoryAdminMode = "main" | "ender";
@@ -294,6 +299,100 @@ function openPlayerInventoryMainDualForm(adminPlayer: Player, targetPlayer: Play
     return;
   }
 
+  if (isVirtualContainerSupported()) {
+    const targetContainer = targetInv.container;
+    const targetSize = Math.min(targetContainer.size, EQUIPMENT_BUTTON_OFFSET);
+    const targetEquippable = targetPlayer.getComponent(EntityEquippableComponent.componentId) as
+      | EntityEquippableComponent
+      | undefined;
+
+    const vc = openSharedVirtualContainer(adminPlayer, {
+      key: `admin_inv:${targetPlayer.id}`,
+      size: 45,
+      title: `§6${targetPlayer.name} §7的背包+装备 (末尾4格保留)`,
+      populate: (container) => {
+        for (let i = 0; i < targetSize; i++) {
+          const item = targetContainer.getItem(i);
+          if (item) container.setItem(i, item.clone());
+        }
+        if (targetEquippable) {
+          EQUIPMENT_SLOTS.forEach(([equipSlot], idx) => {
+            const eq = targetEquippable.getEquipment(equipSlot);
+            if (eq) container.setItem(EQUIPMENT_BUTTON_OFFSET + idx, eq.clone());
+          });
+        }
+      },
+      onItemChange: (event) => {
+        if (!targetPlayer.isValid) {
+          event.container.close();
+          return;
+        }
+        if (event.slot < targetSize) {
+          const liveInv = targetPlayer.getComponent("inventory")?.container;
+          liveInv?.setItem(event.slot, event.itemStack?.clone());
+          return;
+        }
+        const eqIdx = event.slot - EQUIPMENT_BUTTON_OFFSET;
+        if (eqIdx >= 0 && eqIdx < EQUIPMENT_SLOTS.length) {
+          const liveEq = targetPlayer.getComponent(EntityEquippableComponent.componentId) as
+            | EntityEquippableComponent
+            | undefined;
+          if (!liveEq) return;
+          const [equipSlot] = EQUIPMENT_SLOTS[eqIdx];
+          try {
+            const ok = liveEq.setEquipment(equipSlot, event.itemStack?.clone());
+            if (!ok && event.itemStack) {
+              // 装备栏拒绝不合法物品时退还给管理员并还原槽位
+              event.container.setItem(event.slot, event.beforeItemStack?.clone());
+              returnItemToPlayerOrDrop(event.player, event.itemStack.clone());
+              event.player.sendMessage("§e该物品无法穿戴到对应装备槽，已退回你的背包。");
+            }
+          } catch {
+            event.container.setItem(event.slot, event.beforeItemStack?.clone());
+            if (event.itemStack) {
+              returnItemToPlayerOrDrop(event.player, event.itemStack.clone());
+            }
+            event.player.sendMessage("§e该物品无法穿戴到对应装备槽，已退回你的背包。");
+          }
+          return;
+        }
+        // 41..44 保留空槽：误放入时立刻退还给管理员
+        if (event.itemStack) {
+          event.container.setItem(event.slot, undefined);
+          returnItemToPlayerOrDrop(event.player, event.itemStack.clone());
+          event.player.sendMessage("§7末行后 4 格为保留空槽，物品已退回你的背包。");
+        }
+      },
+      onClose: (event) => {
+        // 清理任何残留在保留槽 41..44 中的物品
+        for (let slot = EQUIPMENT_BUTTON_OFFSET + EQUIPMENT_SLOTS.length; slot < event.container.size; slot++) {
+          const leftover = event.container.getItem(slot);
+          if (leftover) {
+            event.container.setItem(slot, undefined);
+            returnItemToPlayerOrDrop(event.player, leftover.clone());
+          }
+        }
+      },
+      onOpenFailed: () => {
+        openPlayerInventoryMainLegacyForm(adminPlayer, targetPlayer);
+      },
+    });
+    if (vc) return;
+  }
+
+  openPlayerInventoryMainLegacyForm(adminPlayer, targetPlayer);
+}
+
+function openPlayerInventoryMainLegacyForm(adminPlayer: Player, targetPlayer: Player): void {
+  const inventoryMode: InventoryAdminMode = "main";
+  const targetInv = targetPlayer.getComponent("inventory");
+  if (!targetInv?.container) {
+    openDialogForm(adminPlayer, { title: "§c错误", desc: "无法获取该玩家背包。" }, () =>
+      openPlayerInventoryTargetForm(adminPlayer, inventoryMode)
+    );
+    return;
+  }
+
   const targetContainer = targetInv.container;
   const targetSize = targetContainer.size;
   const chestForm = new ChestFormData("45_inv");
@@ -438,7 +537,46 @@ export function openEnderChestDualForm(viewer: Player, target: Player, opts: End
     return;
   }
 
-  const reopen = () => openEnderChestDualForm(viewer, target, opts);
+  if (isVirtualContainerSupported()) {
+    const cleanTitle = viewer.id === target.id ? "§5随身末影箱" : `§5${target.name} §7的末影箱`;
+    const vc = openSharedVirtualContainer(viewer, {
+      key: `ender:${target.id}`,
+      size: targetEnder.size,
+      title: cleanTitle,
+      populate: (container) => {
+        for (let i = 0; i < targetEnder.size; i++) {
+          const item = targetEnder.getItem(i);
+          if (item) container.setItem(i, item.clone());
+        }
+      },
+      onItemChange: (event) => {
+        if (!target.isValid) {
+          event.container.close();
+          return;
+        }
+        const liveEnder = getTargetEnderContainer(target);
+        if (!liveEnder || event.slot < 0 || event.slot >= liveEnder.size) return;
+        liveEnder.setItem(event.slot, event.itemStack?.clone());
+      },
+      onOpenFailed: () => {
+        openEnderChestLegacyDualForm(viewer, target, opts);
+      },
+    });
+    if (vc) return;
+  }
+
+  openEnderChestLegacyDualForm(viewer, target, opts);
+}
+
+function openEnderChestLegacyDualForm(viewer: Player, target: Player, opts: EnderDualFormOptions): void {
+  const missingDesc = opts.missingEnderDesc ?? "无法获取该玩家末影箱。";
+  const targetEnder = getTargetEnderContainer(target);
+  if (!targetEnder) {
+    openDialogForm(viewer, { title: "§c错误", desc: missingDesc }, opts.onCancel);
+    return;
+  }
+
+  const reopen = () => openEnderChestLegacyDualForm(viewer, target, opts);
   const targetSize = targetEnder.size;
   const chestForm = new ChestFormData("27_inv");
   chestForm.title(opts.titleText);

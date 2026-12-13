@@ -201,8 +201,8 @@ class CameraService {
       };
       const originalDimension = player.dimension.id;
 
-      // 设置玩家黑屏效果
-      player.runCommand(`camera @s fade`);
+      // 使用原生 Camera API 黑屏过渡，消除 camera @s fade 指令依赖
+      player.camera.fade({ fadeTime: { fadeInTime: 0.5, holdTime: 0.5, fadeOutTime: 0.5 } });
 
       // 将玩家设置为旁观者模式
       player.setGameMode(GameMode.Spectator);

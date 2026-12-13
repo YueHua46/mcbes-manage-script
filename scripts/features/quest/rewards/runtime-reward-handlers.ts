@@ -127,7 +127,7 @@ export function createRuntimeQuestRewardHandlers(): QuestRewardHandlerRegistry<P
       getPositiveInteger(reward.params.amount) ? { ok: true } : { ok: false, error: `经验奖励数量无效：${reward.id}` },
     grant: (reward, player) => {
       const amount = getPositiveInteger(reward.params.amount)!;
-      player.runCommand(`xp ${amount} @s`);
+      player.addExperience(amount);
       player.sendMessage(`§a获得任务奖励：§e${amount} §a经验`);
     },
   });

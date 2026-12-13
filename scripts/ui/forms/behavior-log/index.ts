@@ -1,4 +1,5 @@
-import { Player, Vector3, system } from "@minecraft/server";
+import { ItemStack, Player, Vector3, system } from "@minecraft/server";
+import { returnItemToPlayerOrDrop } from "../../../features/platform/sapi-capabilities";
 import { CreeperModalFormData as ModalFormData } from "../../creeper-modal-form";
 import { CreeperActionFormData as ActionFormData } from "../../creeper-action-form";
 import setting from "../../../features/system/services/setting";
@@ -291,7 +292,7 @@ export async function openBehaviorLogForm(player: Player): Promise<void> {
     return;
   }
   if (result.selection === 3) {
-    player.runCommand("give @s yuehua:log_inspector");
+    returnItemToPlayerOrDrop(player, new ItemStack("yuehua:log_inspector", 1));
     player.sendMessage("§a已给予行为日志查询器。手持它点击方块可查看附近记录。");
     return;
   }

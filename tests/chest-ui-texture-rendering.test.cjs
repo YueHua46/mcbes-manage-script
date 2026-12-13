@@ -50,9 +50,9 @@ const { ChestFormData, FurnaceFormData } = load("scripts/ui/components/chest-ui/
 const { vanillaItemIconPaths } = load("scripts/assets/vanilla-item-icon-paths.ts");
 const { getChestItemTextureKey } = load("scripts/ui/components/chest-ui/item-chest-display.ts");
 
-test("all 1604 vanilla items reach ActionForm as texture paths, never numeric strings", async () => {
+test("all 1632 vanilla items reach ActionForm as texture paths, never numeric strings", async () => {
   const entries = Object.entries(vanillaItemIconPaths);
-  assert.equal(entries.length, 1604);
+  assert.equal(entries.length, 1632);
   for (let offset = 0; offset < entries.length; offset += 54) {
     const form = new ChestFormData(54);
     const batch = entries.slice(offset, offset + 54);
